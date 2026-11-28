@@ -7,7 +7,8 @@ The normal user experience is automatic. Agents run `./scripts/project start --t
 ## The loop
 
 ```text
-orient → plan → implement → verify → review → compact → learn → research → upgrade
+ orient → plan → implement → verify → review → compact → learn → research → upgrade
+                                      ↑ self-review when the current-practice signal is due
                          ↘ specialist brief ↗              ↘ promote ↗
 ```
 
@@ -49,6 +50,14 @@ The command records repository facts automatically (branch, recent commits, file
 Use `./scripts/project research <slug> "<question>"` for an evidence-backed comparison. Record source URL, date checked, pattern, limitation, and adoption decision. Use `./scripts/project upgrade <slug> "<title>"` for a bounded improvement proposal. Run `./scripts/project suggest-upgrades` to turn repository signals into a prioritized next-action list.
 
 Upgrade proposals require scope, expected benefit, evidence commands, rollback, and a trust review. A reviewer agent may promote a proposal only after the evidence passes; no proposal may silently change global agent configuration, permissions, network access, or credentials.
+
+## Improve Project Starter itself
+
+Project Starter is its first adopting project. On a meaningful change to its own scripts, instructions, skills, provider adapters, hooks, checks, or manifest, dogfood the same plan → implement → verify → review loop, update matching docs/evals, and run the starter checks. After a repeated workflow failure or meaningful harness change, run the shared `/update-project-logic` / `$update-project-logic` workflow even if the 30-day review is not due.
+
+The newest `*-update-project-logic.md` report dates the recurring current-practice review. After 30 days, `./scripts/project suggest-upgrades --json` emits a deterministic reminder. Task start and the existing weekly GitHub summary surface it; they never call a model or mutate files. Use that review to compare visible local provider versions and model identity with current official docs, then select only reversible changes that help the starter's low-setup, low-token purpose. If a model identity is not exposed, record that as unknown.
+
+The loop improves this repository through evidence and review, not model self-training or unbounded automation. Do not add an always-on model call, service, dependency, tool permission, or policy promotion to make the starter “more current.” Make safe project-local docs, skills, scripts, and fixture changes directly when the user asks; propose authority or global changes for an explicit decision.
 
 ## Specialist agents
 

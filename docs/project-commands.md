@@ -2,7 +2,7 @@
 
 These commands describe the Project Starter repository. Projects created from it should replace the baseline with their own clean-checkout development and quality commands.
 
-For a safe merge into an existing application, follow [`docs/adopting-existing-repo.md`](adopting-existing-repo.md); the starter does not currently provide a conflict-resolving installer.
+For existing-project adoption, start with the read-only catch-up inventory and the shared [`prompts/catchup.md`](../prompts/catchup.md) workflow. The inventory does not install or change files.
 
 ## Environment
 
@@ -19,10 +19,13 @@ There is no application server or product build. Use the repository command to i
 ```bash
 ./scripts/project context
 ./scripts/project start --task "Describe the repository task"
+./scripts/project catchup --target ../existing-project --json
 ./scripts/project finish --summary "Summarize the verified outcome"
 ```
 
 `start` writes ignored local context and a task checkpoint, then runs a quick check of required files, shell syntax, and whitespace. It installs `.githooks` only when neither a custom Git hooks path nor an active native Git hook would be replaced. It does not run the slower security fixture suite. `finish` runs the full starter and release checks, creates a repository snapshot and handoff, and archives a sanitized copy only when the optional archive root is configured.
+
+`catchup [--target PATH] [--json]` inventories a repository without changing it. It prints instruction and harness paths, project manifests/task files, docs, quality/CI surfaces, project directories, Git working-tree state, and hook-presence flags. It lists paths only; it does not read secret values, inspect hook bodies, execute scripts, or install harnesses. Nested instruction paths are capped at 40; manifest/task and documentation paths at 60 each. JSON includes `mayBeTruncated` flags when a list reaches its cap; `git.activeHooksPresent` is `null` when a custom hook path points outside the target and the command deliberately leaves it uninspected.
 
 With `--task`, `start` also retrieves up to five lexical matches from core orientation files, up to 50 skill notes, up to 450 selected Markdown history records, and up to 500 relevant Git commits. Results are sanitized and local; they are evidence, not instructions.
 
@@ -64,6 +67,8 @@ npx impeccable update   # refresh skills and hooks for all providers
 # Claude Code: /update-project-logic
 # Codex:       $update-project-logic
 ```
+
+The current-practice workflow receives a deterministic reminder when its latest dated report is more than 30 days old. Task start and the weekly upgrade summary surface the reminder without starting an agent or changing project files.
 
 ## Project-specific tooling
 

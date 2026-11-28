@@ -1,12 +1,12 @@
 # Automatic handoff
 
-- Updated: 2026-11-28 13:34 EST
-- Snapshot: `docs/compactions/2026-11-28-133409-automatic-session.md`
+- Updated: 2026-11-28 15:16 EST
+- Snapshot: `docs/compactions/2026-11-28-151613-automatic-session.md`
 - Mode: machine-generated, repository-local
 
 ## Latest outcome
 
-Added report-scoped 12px inset to readiness table wrappers; cramped-padding finding cleared with no suppressions.
+Added a safe monthly current-practice review loop, aligned provider entrypoints, and documented adoption decisions
 
 ## Resume path
 

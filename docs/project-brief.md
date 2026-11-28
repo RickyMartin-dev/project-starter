@@ -15,6 +15,8 @@ This file describes the Project Starter repository. Projects created from it sho
 
 - Shared agent instructions and thin provider adapters.
 - Portable Bash commands, reviewable Markdown workflows, project memory, and deterministic starter/security checks.
+- A read-only inventory and guided catch-up path so an agent maps an existing project's facts and coding-agent harness before integration.
+- A dogfooded self-improvement loop that learns from verified work and periodically reviews relevant provider/model changes without an always-on agent or hidden authority.
 - Optional local snapshot archiving and bounded specialist role cards.
 
 ### Out of scope
@@ -28,6 +30,8 @@ This file describes the Project Starter repository. Projects created from it sho
 - `./scripts/project check` and `./scripts/project release-check` pass from a clean checkout.
 - A new agent can find the shared contract, task workflow, and verification path without replaying chat history.
 - Adopting projects can replace this repository's baseline context with their product-specific commands and architecture.
+- An adopter can find existing instructions, provider tools, commands, and verification surfaces before merging without overwriting project authority or automation.
+- Project Starter can identify when its own current agent/model practice review is due and route all supported providers to the same evidence and approval workflow.
 
 ## Constraints
 

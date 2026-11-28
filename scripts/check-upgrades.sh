@@ -24,6 +24,48 @@ if grep -RInE 'git[[:space:]]+push[[:space:]]+--force|rm[[:space:]]+-rf[[:space:
   failures=$((failures + 1))
 fi
 
+fixture_root="$(mktemp -d "${TMPDIR:-/tmp}/project-upgrade-freshness.XXXXXX")"
+trap 'rm -rf "$fixture_root"' EXIT
+mkdir -p "$fixture_root/scripts" "$fixture_root/docs/research" "$fixture_root/docs/state/proposals"
+cp scripts/project scripts/learning-evidence.sh "$fixture_root/scripts/"
+printf '# Friction log\n\n## Log\n' > "$fixture_root/docs/state/friction.md"
+today="$(date +%F)"
+days_ago() {
+  local count="$1"
+  date -v-"${count}"d +%F 2>/dev/null || date -d "${count} days ago" +%F
+}
+
+no_report_output="$(bash "$fixture_root/scripts/project" suggest-upgrades --json)"
+if [[ "$no_report_output" != *'"status":"no-evidence","count":0,"suggestions":[]'* ]]; then
+  printf 'upgrade review invented setup work when no prior current-practice review existed.\nObserved: %s\n' "$no_report_output" >&2
+  failures=$((failures + 1))
+fi
+
+touch "$fixture_root/docs/research/$today-update-project-logic.md"
+fresh_output="$(bash "$fixture_root/scripts/project" suggest-upgrades --json)"
+if [[ "$fresh_output" == *'"kind":"current-practice-review"'* ]]; then
+  printf 'upgrade review marked a fresh project-logic report as due.\n' >&2
+  failures=$((failures + 1))
+fi
+
+exactly_30_days="$(days_ago 30)"
+mv "$fixture_root/docs/research/$today-update-project-logic.md" "$fixture_root/docs/research/$exactly_30_days-update-project-logic.md"
+day_30_output="$(bash "$fixture_root/scripts/project" suggest-upgrades --json)"
+if [[ "$day_30_output" == *'"kind":"current-practice-review"'* ]]; then
+  printf 'upgrade review marked a report exactly 30 days old as overdue.\n' >&2
+  failures=$((failures + 1))
+fi
+
+overdue_date="$(days_ago 31)"
+mv "$fixture_root/docs/research/$exactly_30_days-update-project-logic.md" "$fixture_root/docs/research/$overdue_date-update-project-logic.md"
+future_date="$(date -v+1d +%F 2>/dev/null || date -d 'tomorrow' +%F)"
+touch "$fixture_root/docs/research/$future_date-update-project-logic.md"
+due_output="$(bash "$fixture_root/scripts/project" suggest-upgrades --json)"
+if [[ "$due_output" != *'"kind":"current-practice-review"'* || "$due_output" != *'30-day cadence'* ]]; then
+  printf 'upgrade review failed to surface an overdue report when a future-dated report is present.\nObserved: %s\n' "$due_output" >&2
+  failures=$((failures + 1))
+fi
+
 if (( failures > 0 )); then
   printf 'upgrade check failed with %s issue(s).\n' "$failures" >&2
   exit 1

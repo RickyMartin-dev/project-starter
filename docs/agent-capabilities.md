@@ -6,7 +6,8 @@ This inventory describes files present in a fresh repository checkout. Invocatio
 
 | Capability | Codex | Claude Code | Cursor | What it does |
 | --- | --- | --- | --- | --- |
-| Project logic refresh | `.agents/skills/update-project-logic/` → `$update-project-logic` | `.claude/skills/update-project-logic/` → `/update-project-logic` | No dedicated project-logic skill copy | Refreshes verified project context, reviews workflow/security improvements, and researches current agent practice. |
+| Project catch-up | `.agents/skills/project-catchup/` → `$project-catchup` | `.claude/commands/catchup.md` → `/catchup` | `.cursor/commands/catchup.md` → `/catchup` | Reads a bounded inventory, maps an unfamiliar repo and its harnesses, and prepares safe integration steps from `prompts/catchup.md`. |
+| Project logic refresh | `.agents/skills/update-project-logic/` → `$update-project-logic` | `.claude/skills/update-project-logic/` → `/update-project-logic` | `.agents/skills/update-project-logic/` → `/update-project-logic` | Cursor discovers Agent Skills from `.agents/skills/`; all providers route to one workflow that reviews verified learning, current provider/model practice, and self-improvement opportunities. |
 | Impeccable | `.agents/skills/impeccable/` → `$impeccable` | `.claude/skills/impeccable/` → `/impeccable` | `.cursor/skills/impeccable/` → `/impeccable` | UI/design direction, audits, polish, accessibility, responsive design, and optional edit hooks. |
 
 The Impeccable skill is bundled in all three provider directories. Its detector binary is downloaded on first use and is gitignored; core Project Starter commands do not need that binary. Claude and Cursor settings configure the design hook, so review the provider-specific hook settings before adopting them in a repository with custom settings.
@@ -15,9 +16,9 @@ The Impeccable skill is bundled in all three provider directories. Its detector 
 
 Claude Code and Cursor ship command adapters for:
 
-`/autopilot` · `/compact` · `/learn` · `/plan` · `/present` · `/promote` · `/research` · `/review` · `/specialist` · `/upgrade` · `/verify`
+`/autopilot` · `/catchup` · `/compact` · `/learn` · `/plan` · `/present` · `/promote` · `/research` · `/review` · `/specialist` · `/update-project-logic` · `/upgrade` · `/verify`
 
-Each adapter points to the shared prompt under `prompts/`. Codex users can open those prompt files or use the matching CLI command. Other coding agents can follow `AGENTS.md` and the same Markdown workflows without installing a plugin.
+Each adapter points to the shared prompt under `prompts/`. Project logic refresh runs after a meaningful harness change or repeated failure and when its 30-day signal is due. Codex can invoke `$project-catchup` or run `./scripts/project catchup`; other agents can follow `AGENTS.md` and the shared workflows without installing a plugin.
 
 ## Role cards and visual tools
 

@@ -1,26 +1,60 @@
 # Add Project Starter to an existing repository
 
-Project Starter has no package installer. Its shared contract touches root instructions, local state, Git hooks, provider settings, and GitHub workflows, so merge it with a diff rather than copying over a working repository.
+Use the catch-up workflow before copying files. It discovers the target project's instructions, architecture docs, commands, quality gates, provider harnesses, and Git-hook state without reading secret values, executing project code, or changing the target.
 
-## Safe merge
+## Update an older Project Starter checkout
 
-1. Start with a clean working tree or make a branch that can be reverted.
-2. Download or clone Project Starter beside the target repository. Compare the two trees before copying files.
-3. Add the shared `scripts/`, `prompts/`, `docs/templates/`, `.agentic/`, and `agents/` content. Add provider skill and command folders only for the agents you use.
-4. Merge root `AGENTS.md` and `README.md` with existing content. Keep one shared instruction source and link adapters back to it.
-5. Merge `.gitignore`, `.githooks/`, `.claude/settings.json`, `.cursor/`, and `.github/workflows/` by hand. Preserve custom hook paths, existing executable hooks, user-local settings, permissions, and CI jobs. `start` detects native hooks through linked-worktree metadata and avoids changing shared hook configuration there when no hooks are installed.
-6. Keep the starter's general templates and indexes. Do not copy its task-specific `docs/compactions/`, active/completed plans, state logs, retrospectives, or verification history into the adopting project's memory; those are records from this repository.
-7. Replace `docs/project-brief.md`, `docs/project-commands.md`, and `docs/architecture.md` with the target project's facts and clean-checkout checks.
-8. Run `./scripts/project start --task "<first real task>"`, read `.agent-state/session-context.md`, then run `./scripts/project check` and add the application's own checks to its CI.
+If the older checkout shares this repository's Git history, update it by fast-forwarding the complete branch history:
 
-`start` will not edit or infer product documentation. It only reports common stack signals and bounded local history. The starter's full checks validate this operating system's files and fixtures; they do not test the adopting application's behavior.
+```bash
+git status --short
+git pull --ff-only origin main
+./scripts/project check
+./scripts/project release-check
+```
+
+This keeps the intermediate script, manifest, scanner, and fixture changes together. Do not transplant only the latest working-tree diff onto an older layout. If the target branch has local commits or the history is unrelated, stop before merging and use the catch-up workflow to map and preserve its changes.
+
+The current branch can be pulled from a checkout created before the Hermes-specific scanner exception. That exception is conditional: it applies only when the reviewed path exists as an ignored, untracked directory. The starter does not require a Hermes checkout, CLI, plugin, or service; the checks also run when `resources/hermes-agent/` is absent.
+
+## Catch up first
+
+Clone Project Starter beside the target and inspect it:
+
+```bash
+git clone https://github.com/RickyMartin-dev/project-starter.git project-starter
+./project-starter/scripts/project catchup --target ./existing-project --json
+```
+
+Then invoke the agent workflow from the Project Starter checkout with access to both repositories:
+
+- Codex: `$project-catchup ./existing-project`
+- Claude Code: `/catchup ./existing-project`
+- Cursor: `/catchup ./existing-project`
+- Other agents: follow `project-starter/prompts/catchup.md`
+
+The workflow reads the target's relevant product, architecture, quality, and agent-harness files, then returns a small evidence-backed project map and a conflict-aware integration plan. The inventory command only prints paths and basic Git/hook state. The agent must inspect the target files before stating what the project does or claiming a command is verified.
+
+## Merge the smallest useful layer
+
+1. Preserve the target's working tree. Review its current Git status before making changes.
+2. Keep one shared instruction source. If `AGENTS.md` exists, retain it as the authority and add a small link to the Project Starter workflow; never replace it with the starter's `AGENTS.md`. Keep `CLAUDE.md`, Cursor rules, and other provider files as thin adapters to that shared contract.
+3. Add the generic pieces that the target will use: `scripts/project`, selected shared prompts, docs templates/indexes, and the `.agentic/` contract. Merge path collisions instead of copying over them.
+4. Install native agent skills and commands only for the providers actually in use. Keep custom provider settings, MCP configuration, executable hooks, CI workflows, and permissions unchanged unless the owner explicitly asked for those changes and the diff is reviewed.
+5. Tailor `docs/project-brief.md`, `docs/project-commands.md`, and `docs/architecture.md` to observed target facts. Include exact clean-checkout commands and identify checks that are missing; do not carry over the starter's product claims or commands.
+6. Keep the starter's generic templates and indexes. Do not copy its `docs/compactions/`, task plans, friction, lessons, retrospectives, research history, or verification logs into the adopting project's memory.
+7. Run `./scripts/project start --task "<first real task>"` after integration. Read `.agent-state/session-context.md`, verify how Git hooks were handled, run `./scripts/project check`, and add or document the application's own checks in its existing CI.
+
+`./scripts/project start` preserves a configured custom hooks path and active native hooks. If no custom path or active native hook exists, it may set `core.hooksPath` to `.githooks`; inspect that status before adopting. The starter checks validate the starter contract, not the adopting application's behavior.
+
+## What the workflow does not do
+
+Catch-up is not a blind installer. It does not copy files, execute project scripts or hooks, install dependencies, rewrite instructions, edit provider settings, or change CI. The agent can implement a requested integration after it understands the target; conflicts involving authority, permissions, secrets, hooks, MCP, or CI behavior stay reviewable and require the appropriate owner decision.
+
+The inventory is deliberately bounded: nested instruction files are capped at 40, project manifest/task files at 60, and documentation files at 60. In a large monorepo, use the inventory to choose package roots, then run a focused catch-up for each application boundary.
 
 ## Optional capabilities
 
-- Add `.agents/skills/` for Codex-compatible repo skills.
-- Add `.claude/skills/` and `.claude/commands/` for Claude Code; keep shared commands linked to `prompts/`.
-- Add `.cursor/skills/` and `.cursor/commands/` for Cursor.
-- Add `.claude/settings.json` and `.cursor/hooks.json` only after reviewing their hook behavior. Impeccable's design detector downloads a local binary on first use.
-- Lavish review pages can be opened as static HTML. Annotation requires the separate `lavish-axi` tool and local editor service.
-
-There is no automated overlay installer or conflict resolver yet. The steps above are the supported low-risk path; building an installer is a remaining improvement because safe adoption has to preserve project-specific authority and automation.
+- Codex: `.agents/skills/project-catchup/` → `$project-catchup`.
+- Claude Code and Cursor: `/catchup`, routed through their provider command adapters.
+- Lavish review pages and annotation service are separate, optional tools; neither is required for catch-up or onboarding.

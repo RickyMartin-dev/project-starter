@@ -11,6 +11,8 @@ Build useful, maintainable software with small, reviewable changes. Treat the re
 3. Find the relevant file in `docs/plans/active/`; create one with `./scripts/project plan <slug> "<title>"` when work is larger than a trivial fix. Do this automatically; do not ask the user to maintain routine workflow files.
 4. Read the nearest nested `AGENTS.md` before touching a scoped directory.
 
+For an unfamiliar repository or existing-project onboarding, run `./scripts/project catchup --target <path> --json` and follow `prompts/catchup.md` before changing project docs or harness files. Codex can invoke `$project-catchup`; Claude Code and Cursor expose `/catchup`. The inventory is read-only and lists paths only.
+
 ## Working contract
 
 - State assumptions before making consequential changes.
@@ -26,7 +28,7 @@ Build useful, maintainable software with small, reviewable changes. Treat the re
 - Shared second-brain archiving is optional; set `PROJECT_SNAPSHOT_ARCHIVE_ROOT` to a local vault path to mirror snapshots, and leave it unset for repository-only memory.
 - Record every session problem or user correction with `finish --friction` (or `./scripts/project friction`). `start --task` retrieves up to five related project records; use `./scripts/project recall "<query>"` for a focused search. `finish` automatically groups friction into proposals and creates a missing retrospective for the previous month when records exist. Use `correction` for an explicit standing user correction. Use `lesson` only after two distinct existing task snapshots and successful verification are cited; general lessons require a repository check script or justified `none:` reason. Protected policy changes remain behind review.
 - Use `./scripts/project research`, `upgrade`, and `suggest-upgrades` for fresh comparisons and bounded improvements.
-- Use `/update-project-logic` in Claude Code or `$update-project-logic` in Codex for an explicit freshness review, at meaningful architecture/agent-harness milestones, or after a repeated workflow failure. It refreshes verified guidance, audits improvements and risks, and checks current AI development practice.
+- Use `/update-project-logic` or `$update-project-logic` for an explicit review, when the 30-day freshness signal is due, after meaningful harness changes, or after a repeated workflow failure. When working in Project Starter, dogfood its own workflows and checks; Cursor has the same slash command.
 - For UI, visual, or presentation work, load the `impeccable` skill and follow `PRODUCT.md` and `DESIGN.md`; its design hook reports findings after edits.
 - Use `./scripts/project specialist` only to create a reviewed role brief; never infer credentials, unrestricted tools, or autonomous spawning.
 
@@ -47,6 +49,7 @@ The user should focus on building the product. At the start of every substantive
 - Architecture and boundaries: `docs/architecture.md`
 - Commands and environment: `docs/project-commands.md`
 - Safe existing-repo merge: `docs/adopting-existing-repo.md`
+- Project and harness catch-up: `prompts/catchup.md` and `./scripts/project catchup`
 - Provider skills and command inventory: `docs/agent-capabilities.md`
 - Work process: `docs/agent-workflow.md`
 - Long-lived operating system: `docs/operating-system.md` and `docs/second-brain/README.md`

@@ -8,6 +8,7 @@ usage() {
   cat <<'EOF'
 Usage:
   ./scripts/project start [--task "request"] [--json]
+  ./scripts/project catchup [--target PATH] [--json]
   ./scripts/project finish [--summary "outcome"] [--json] [--friction "area|symptom|cause|fix[|status[|check]]"]...
   ./scripts/project archive-snapshot --summary "outcome" [--agent codex|claude]
   ./scripts/project check
@@ -29,6 +30,7 @@ Usage:
 
 Commands:
   start    Automatically orient the active agent and refresh local context.
+  catchup  Print a read-only inventory of project instructions, harnesses, and quality signals.
   finish   Automatically verify work and capture a durable handoff.
   archive-snapshot  Save a concise snapshot to PROJECT_SNAPSHOT_ARCHIVE_ROOT when configured.
   check    Validate the portable starter contract.
@@ -165,6 +167,19 @@ file_date_days() {
   fi
 }
 
+valid_ymd() {
+  local value="$1" normalized
+  if normalized="$(date -d "$value" +%F 2>/dev/null)"; then
+    [[ "$normalized" == "$value" ]]
+    return
+  fi
+  if normalized="$(date -j -f '%Y-%m-%d' "$value" +%F 2>/dev/null)"; then
+    [[ "$normalized" == "$value" ]]
+    return
+  fi
+  return 1
+}
+
 json_escape() {
   printf '%s' "${1:-}" | tr '\r\n\t' '   ' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 }
@@ -261,6 +276,29 @@ collect_signals() {
     epoch_days=$(( newest - $(days_from_ymd 1970 1 1) ))
     newest_date="$(date -u -d "@$(( epoch_days * 86400 ))" +%F 2>/dev/null || date -u -r "$(( epoch_days * 86400 ))" +%F)"
     add_signal stale-research "refresh research" "newest note $newest_date, $(( today - newest )) days old"
+  fi
+
+  # Review this project's changing agent/model/tool assumptions at a modest cadence.
+  local newest_practice=0 newest_practice_file='' practice_date practice_days practice_age
+  for file in "$ROOT_DIR"/docs/research/*-update-project-logic.md; do
+    [[ -f "$file" ]] || continue
+    practice_date="$(basename "$file" -update-project-logic.md)"
+    [[ "$practice_date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || continue
+    valid_ymd "$practice_date" || continue
+    practice_days="$(days_from_ymd "${practice_date:0:4}" "${practice_date:5:2}" "${practice_date:8:2}")"
+    # Ignore future-dated reports so a typo cannot mask a review that is due.
+    (( practice_days <= today )) || continue
+    if (( practice_days > newest_practice )); then
+      newest_practice="$practice_days"
+      newest_practice_file="$file"
+    fi
+  done
+  if [[ -n "$newest_practice_file" ]]; then
+    practice_age=$(( today - newest_practice ))
+    if (( practice_age > 30 )); then
+      practice_date="$(basename "$newest_practice_file" -update-project-logic.md)"
+      add_signal current-practice-review "refresh current agent/model practice" "last checked $practice_date; $practice_age days old; 30-day cadence"
+    fi
   fi
 }
 
@@ -921,6 +959,200 @@ detect_project_signals() {
   if [[ -d "$ROOT_DIR/tests" || -d "$ROOT_DIR/test" ]]; then printf -- '- Test directory detected\n'; fi
 }
 
+present_paths() {
+  local target="$1"
+  shift
+  local path
+  for path in "$@"; do
+    if [[ -e "$target/$path" ]]; then printf '%s\n' "$path"; fi
+  done
+}
+
+find_named_paths() {
+  local target="$1" limit="$2" name first=true
+  shift 2
+  local -a name_predicates=()
+  for name in "$@"; do
+    if [[ "$first" == true ]]; then
+      name_predicates+=( -name "$name" )
+      first=false
+    else
+      name_predicates+=( -o -name "$name" )
+    fi
+  done
+  if git -C "$target" rev-parse --show-toplevel >/dev/null 2>&1; then
+    local candidate basename count=0 matched=false
+    while IFS= read -r candidate; do
+      basename="${candidate##*/}"
+      matched=false
+      for name in "$@"; do
+        if [[ "$basename" == $name ]]; then matched=true; break; fi
+      done
+      [[ "$matched" == true ]] || continue
+      printf '%s\n' "$candidate"
+      count=$((count + 1))
+      (( count < limit )) || break
+    done < <(git -C "$target" ls-files --cached --others --exclude-standard 2>/dev/null)
+    return 0
+  fi
+  (
+    cd "$target" || exit 1
+    find . \
+      \( -type d \( -name .git -o -name .hg -o -name .svn -o -name node_modules -o -name vendor -o -name .venv -o -name venv -o -name dist -o -name build -o -name coverage -o -name .next -o -name .expo -o -name .cache -o -name target \) -prune \) -o \
+      \( -type f \( "${name_predicates[@]}" \) -print \) \
+      | sed 's#^\./##' | LC_ALL=C sort | awk -v limit="$limit" 'NR <= limit'
+  )
+}
+
+json_array_from_lines() {
+  local values="${1:-}" line first=true
+  printf '['
+  while IFS= read -r line; do
+    [[ -n "$line" ]] || continue
+    [[ "$first" == true ]] || printf ','
+    first=false
+    printf '"%s"' "$(json_escape "$line")"
+  done <<< "$values"
+  printf ']'
+}
+
+print_inventory_section() {
+  local title="$1" values="${2:-}" line
+  printf '## %s\n' "$title"
+  if [[ -z "$values" ]]; then
+    printf -- '- None detected.\n'
+    return 0
+  fi
+  while IFS= read -r line; do
+    [[ -n "$line" ]] && printf -- '- `%s`\n' "$line"
+  done <<< "$values"
+}
+
+catchup_command() {
+  local target="$ROOT_DIR" json=false hooks_configured=false active_hooks=null git_checkout=false working_tree=unknown active_hooks_display=unknown
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --target)
+        target="${2:-}"
+        [[ -n "$target" ]] || { printf 'catchup requires a path after --target.\n' >&2; return 2; }
+        shift 2
+        ;;
+      --json) json=true; shift ;;
+      --help|-h)
+        printf 'usage: ./scripts/project catchup [--target PATH] [--json]\n'
+        printf 'Read-only inventory; target files and commands are not opened or executed.\n'
+        return 0
+        ;;
+      -*) printf 'unknown catchup option: %s\n' "$1" >&2; return 2 ;;
+      *) printf 'unexpected catchup argument: %s\n' "$1" >&2; return 2 ;;
+    esac
+  done
+  if [[ ! -d "$target" ]]; then
+    printf 'catchup target is not a directory: %s\n' "$target" >&2
+    return 2
+  fi
+  target="$(cd "$target" && pwd -P)"
+
+  local instruction_files agent_surfaces manifests quality_files docs_files structure_dirs nested_instructions nested_docs
+  local instruction_paths_may_be_truncated=false manifest_paths_may_be_truncated=false documentation_paths_may_be_truncated=false
+  instruction_files="$(present_paths "$target" AGENTS.md CLAUDE.md GEMINI.md .github/copilot-instructions.md .cursor/rules .claude/rules .windsurf/rules .clinerules .roo/rules)"
+  nested_instructions="$(find_named_paths "$target" 40 AGENTS.md CLAUDE.md GEMINI.md copilot-instructions.md '*.instructions.md')"
+  instruction_files="$(printf '%s\n%s\n' "$instruction_files" "$nested_instructions" | sed '/^$/d' | LC_ALL=C sort -u)"
+  agent_surfaces="$(present_paths "$target" .agentic .agents .codex .codex/config.toml .codex/hooks.json .claude .claude/settings.json .cursor .cursor/hooks.json .gemini .gemini/settings.json .github/hooks .github/instructions .github/copilot-instructions.md .continue .windsurf .roo .clinerules .mcp.json mcp.json .githooks)"
+  manifests="$(find_named_paths "$target" 60 package.json pnpm-workspace.yaml pnpm-lock.yaml yarn.lock package-lock.json bun.lock bun.lockb pyproject.toml 'requirements*.txt' uv.lock Pipfile Cargo.toml go.mod go.work pom.xml build.gradle build.gradle.kts Gemfile composer.json mix.exs Makefile makefile Justfile justfile Taskfile.yml taskfile.yaml Dockerfile docker-compose.yml docker-compose.yaml)"
+  quality_files="$(present_paths "$target" .github/workflows .gitlab-ci.yml .circleci/config.yml Jenkinsfile .buildkite/pipeline.yml azure-pipelines.yml .pre-commit-config.yaml .editorconfig)"
+  docs_files="$(present_paths "$target" docs doc)"
+  nested_docs="$(find_named_paths "$target" 60 README.md CONTRIBUTING.md SECURITY.md ARCHITECTURE.md architecture.md project-brief.md project-commands.md quality.md security.md)"
+  docs_files="$(printf '%s\n%s\n' "$docs_files" "$nested_docs" | sed '/^$/d' | LC_ALL=C sort -u)"
+  structure_dirs="$(present_paths "$target" src app apps packages services backend frontend pages tests test spec e2e migrations infra deploy scripts docs agents examples notebooks)"
+  if [[ -n "$nested_instructions" ]] && (( $(printf '%s\n' "$nested_instructions" | wc -l | tr -d ' ') >= 40 )); then instruction_paths_may_be_truncated=true; fi
+  if [[ -n "$manifests" ]] && (( $(printf '%s\n' "$manifests" | wc -l | tr -d ' ') >= 60 )); then manifest_paths_may_be_truncated=true; fi
+  if [[ -n "$nested_docs" ]] && (( $(printf '%s\n' "$nested_docs" | wc -l | tr -d ' ') >= 60 )); then documentation_paths_may_be_truncated=true; fi
+
+  if git -C "$target" rev-parse --show-toplevel >/dev/null 2>&1; then
+    git_checkout=true
+    if [[ -z "$(git -C "$target" -c core.fsmonitor=false --no-optional-locks status --porcelain 2>/dev/null)" ]]; then working_tree=clean; else working_tree=dirty; fi
+    if git -C "$target" config --get core.hooksPath >/dev/null 2>&1; then hooks_configured=true; fi
+    local hooks_path hook git_root hooks_parent git_dir common_git_dir canonical_hooks_path configured_custom_hooks
+    git_root="$(git -C "$target" rev-parse --show-toplevel 2>/dev/null)"
+    git_dir="$(git -C "$target" rev-parse --absolute-git-dir 2>/dev/null || true)"
+    common_git_dir="$(git -C "$target" rev-parse --git-common-dir 2>/dev/null || true)"
+    [[ "$common_git_dir" == /* ]] || common_git_dir="$target/$common_git_dir"
+    [[ "$git_dir" == /* ]] || git_dir="$target/$git_dir"
+    configured_custom_hooks="$hooks_configured"
+    if [[ "$hooks_configured" == true ]]; then
+      hooks_path="$(git -C "$target" config --path --get core.hooksPath 2>/dev/null || true)"
+      [[ "$hooks_path" == /* ]] || hooks_path="$git_root/$hooks_path"
+    else
+      hooks_path="$(git -C "$target" rev-parse --git-path hooks 2>/dev/null || true)"
+      [[ "$hooks_path" == /* ]] || hooks_path="$git_root/$hooks_path"
+    fi
+    if [[ -d "$hooks_path" ]]; then
+      canonical_hooks_path="$(cd "$hooks_path" && pwd -P)"
+    else
+      hooks_parent="$(dirname "$hooks_path")"
+      if [[ -d "$hooks_parent" ]]; then
+        canonical_hooks_path="$(cd "$hooks_parent" && pwd -P)/$(basename "$hooks_path")"
+      else
+        canonical_hooks_path=''
+      fi
+    fi
+    if [[ -n "$canonical_hooks_path" ]]; then
+      if [[ "$canonical_hooks_path" == "$git_root" || "$canonical_hooks_path" == "$git_root/"* ]]; then
+        active_hooks=false
+      elif [[ "$configured_custom_hooks" == false ]] && \
+        { [[ "$canonical_hooks_path" == "$git_dir" || "$canonical_hooks_path" == "$git_dir/"* ]] || \
+          [[ "$canonical_hooks_path" == "$common_git_dir" || "$canonical_hooks_path" == "$common_git_dir/"* ]]; }; then
+        active_hooks=false
+      fi
+    fi
+    if [[ "$active_hooks" == false ]]; then
+      for hook in "$hooks_path"/*; do
+        [[ -f "$hook" && -x "$hook" ]] || continue
+        [[ "$hook" == *.sample ]] && continue
+        active_hooks=true
+        break
+      done
+    fi
+  fi
+
+  if [[ "$json" == true ]]; then
+    printf '{"schemaVersion":1,"readOnly":true,"target":"%s","limits":{"nestedInstructionFiles":40,"projectManifestAndTaskFiles":60,"projectDocumentationFiles":60},"mayBeTruncated":{"instructionFiles":%s,"projectManifestsAndTaskFiles":%s,"projectDocumentation":%s},"git":{"checkout":%s,"workingTree":"%s","customHooksPathConfigured":%s,"activeHooksPresent":%s},"instructionFiles":' \
+      "$(json_escape "$target")" "$instruction_paths_may_be_truncated" "$manifest_paths_may_be_truncated" "$documentation_paths_may_be_truncated" "$git_checkout" "$working_tree" "$hooks_configured" "$active_hooks"
+    json_array_from_lines "$instruction_files"
+    printf ',"agentHarnessSurfaces":'
+    json_array_from_lines "$agent_surfaces"
+    printf ',"projectManifestsAndTaskFiles":'
+    json_array_from_lines "$manifests"
+    printf ',"ciAndQualitySurfaces":'
+    json_array_from_lines "$quality_files"
+    printf ',"projectDocumentation":'
+    json_array_from_lines "$docs_files"
+    printf ',"projectDirectories":'
+    json_array_from_lines "$structure_dirs"
+    printf '}\n'
+    return 0
+  fi
+
+  [[ "$active_hooks" != null ]] && active_hooks_display="$active_hooks"
+  printf 'Project catch-up inventory (read-only)\nTarget: %s\n' "$target"
+  if [[ "$git_checkout" == true ]]; then
+    printf 'Git: %s working tree; custom hooks path configured: %s; active hooks present: %s\n' "$working_tree" "$hooks_configured" "$active_hooks_display"
+  else
+    printf 'Git: no checkout detected\n'
+  fi
+  print_inventory_section 'Instruction files' "$instruction_files"
+  print_inventory_section 'Agent harness surfaces' "$agent_surfaces"
+  print_inventory_section 'Project manifests and task files' "$manifests"
+  print_inventory_section 'CI and quality surfaces' "$quality_files"
+  print_inventory_section 'Project documentation' "$docs_files"
+  print_inventory_section 'Project directories' "$structure_dirs"
+  printf '\nThis inventory lists paths only; nested instruction files are capped at 40, manifests at 60, and documentation files at 60. It does not read secret values, inspect hook bodies, execute project commands, or change the target.\n'
+  if [[ "$instruction_paths_may_be_truncated" == true || "$manifest_paths_may_be_truncated" == true || "$documentation_paths_may_be_truncated" == true ]]; then
+    printf 'At least one path list reached its cap; use a focused target path to inspect remaining entries.\n'
+  fi
+}
+
 refresh_local_context() {
   local task="${1:-}"
   mkdir -p "$state_dir"
@@ -1577,6 +1809,10 @@ case "${1:-}" in
     shift
     start_session "$@"
     ;;
+  catchup)
+    shift
+    catchup_command "$@"
+    ;;
   finish)
     shift
     finish_session "$@"
@@ -1614,6 +1850,7 @@ case "${1:-}" in
   context)
     cat <<'EOF'
 Read in this order:
+  Existing repo: ./scripts/project catchup --target <path> --json, then use $project-catchup or /catchup.
   1. AGENTS.md
   2. docs/project-brief.md
   3. docs/project-commands.md

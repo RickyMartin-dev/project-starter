@@ -11,9 +11,10 @@ The starter keeps the shared contract small, puts durable project knowledge in p
 - A durable documentation system for architecture, plans, decisions, quality, security, and lessons.
 - Reusable prompts and task templates for plan → implement → verify → review → learn loops.
 - A dependency-free `scripts/project` command for orientation, plan creation, and starter checks.
+- A read-only `project catchup` inventory and guided workflow for mapping existing projects and their agent harnesses before integration.
 - Local hardening checks for secrets, workflow supply chain, instruction drift, prompt injection, manifest integrity, and learning proposals.
 - A project-local history and learning loop: task start recalls relevant Git and Markdown records; task finish groups friction, records learning outcomes, and drafts proposals without global memory or hidden orchestration.
-- A cross-agent `/update-project-logic` skill that refreshes verified project knowledge, reviews improvements and risks, and researches current AI development practice.
+- A shared project-logic refresh workflow for Codex, Claude Code, and Cursor that reviews verified learning, current provider/model practice, and project improvement opportunities.
 - Optional second-brain snapshot archiving for users who want task snapshots shared across repositories.
 - Compaction snapshots and a second-brain index so full project context survives long sessions and model switches.
 - Fresh research comparisons, deterministic upgrade suggestions, and bounded specialist role cards for UI, UX, Python, trading, and any project-specific domain.
@@ -48,8 +49,8 @@ cd my-project
 ./scripts/project specialist domain-role "Project domain specialist"
 
 # Refresh project guidance, review improvements, and check current AI practice.
-# Claude Code: /update-project-logic
-# Codex:       $update-project-logic
+# Claude Code / Cursor: /update-project-logic
+# Codex:                $update-project-logic
 
 # Start the first piece of real work.
 ./scripts/project plan first-feature "First feature"
@@ -58,7 +59,7 @@ cd my-project
 ./scripts/project finish --summary "Implemented and verified the first feature"
 ```
 
-For an existing repository, follow the [safe adoption guide](docs/adopting-existing-repo.md) and merge rather than replace existing instructions, hooks, and CI. `start` detects common stack signals and writes local session context; it does not rewrite the project brief, architecture, command list, or CI for you. Tailor those files during the first implementation session.
+For an existing repository, run [`./scripts/project catchup --target <path> --json`](docs/project-commands.md) and use the [`project-catchup` workflow](prompts/catchup.md) before merging. It maps the project and installed harnesses, then prepares a safe, minimal integration path while preserving existing instructions, hooks, settings, CI, and project history. See the [safe adoption guide](docs/adopting-existing-repo.md).
 
 ## The operating loop
 
@@ -88,17 +89,17 @@ Use [`docs/learning-path.md`](docs/learning-path.md) to grow autonomy in stages:
 
 | Tool | Shared entry point | Native extras in this starter |
 | --- | --- | --- |
-| Codex | `AGENTS.md` | Repo skills live in `.agents/skills/`; invoke `$update-project-logic`. |
-| Claude Code | `CLAUDE.md` → `@AGENTS.md` | `.claude/skills/` exposes `/update-project-logic`; `.claude/commands/` keeps other reusable workflows. |
-| Cursor | `AGENTS.md` plus `.cursor/rules/` | `.cursor/commands/` exposes slash commands. |
-| Other agents | `README.md`, `docs/`, and `prompts/` | Use the same plan and verification contract. |
+| Codex | `AGENTS.md` | Repo skills live in `.agents/skills/`; invoke `$update-project-logic` or `$project-catchup`. |
+| Claude Code | `CLAUDE.md` → `@AGENTS.md` | `.claude/skills/` exposes `/update-project-logic`; use `/catchup` to orient in an existing project. |
+| Cursor | `AGENTS.md` plus `.cursor/rules/` | Discovers the shared `/update-project-logic` skill from `.agents/skills/`; `.cursor/commands/` exposes `/catchup` and other workflows. |
+| Other agents | `README.md`, `docs/`, and `prompts/` | Use `./scripts/project catchup` to inventory a repo, then follow `prompts/catchup.md`. |
 
 Keep the shared source of truth in `AGENTS.md` and `docs/`. Native adapter files should point to that source, not fork it into competing rulebooks.
 
 ## Built-in skills and workflows
 
 - Codex discovers the repo skills `update-project-logic` and `impeccable` under `.agents/skills/`.
-- Claude Code includes `/update-project-logic` and `/impeccable`; Cursor includes `/impeccable`. Both expose shared workflow commands such as `/plan`, `/verify`, `/review`, `/learn`, `/research`, `/promote`, `/compact`, `/upgrade`, `/specialist`, `/autopilot`, and `/present`.
+- Claude Code includes `/update-project-logic` and `/impeccable`; Cursor includes `/update-project-logic` and `/impeccable`. Both expose shared workflow commands such as `/plan`, `/verify`, `/review`, `/learn`, `/research`, `/promote`, `/compact`, `/upgrade`, `/specialist`, `/autopilot`, and `/present`.
 - Impeccable bundles detailed design and accessibility workflows. Its detector downloads a platform binary the first time it runs; the core project commands do not need it.
 - Lavish is an optional external editor/CLI. This repository includes `.lavish/` themes and example review pages, but a fresh checkout does not install the `lavish-axi` command or its annotation service.
 
@@ -112,7 +113,7 @@ At finish, the project groups repeated friction into proposals, records the lear
 
 ## Research, upgrades, and specialist agents
 
-Use [`docs/research/README.md`](docs/research/README.md) to create dated comparisons and [`docs/upgrades/README.md`](docs/upgrades/README.md) to turn evidence into a bounded backlog. `./scripts/project suggest-upgrades --json` provides repeatable signals; it never edits policy by itself.
+Use [`docs/research/README.md`](docs/research/README.md) to create dated comparisons and [`docs/upgrades/README.md`](docs/upgrades/README.md) to turn evidence into a bounded backlog. The current AI-practice review is due every 30 days; `./scripts/project suggest-upgrades --json` surfaces that signal without starting an agent or changing policy.
 
 Specialists are portable Markdown role cards under [`agents/`](agents/). The factory prompt can draft a UI, UX, Python, trading, or domain-specific role, but a reviewer must approve scope and evidence before delegation. This keeps “agents that create agents” safe and portable across runtimes rather than hiding a provider-specific supervisor in the starter.
 

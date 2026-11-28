@@ -78,14 +78,15 @@ The agent should not ask the user to manually maintain routine project-managemen
 
 ## Project logic refresh
 
-Use the repo skill when the user asks for a freshness review, after a meaningful architecture or agent-harness change, or when a workflow failure repeats:
+Use the shared workflow when the user asks for a freshness review, the 30-day current-practice signal is due, an important architecture or agent-harness surface changes, or a workflow failure repeats:
 
 - Claude Code: `/update-project-logic`
 - Codex: `$update-project-logic`
+- Cursor: `/update-project-logic`
 
 When using Claude Code from a linked worktree, verify that the installed version discovers the main checkout's `.claude/skills/`; skill discovery is version-sensitive.
 
-The skill reconciles verified project learning with canonical docs and relevant provider skills/hooks, audits code/process/security improvements, and checks current official AI-development guidance. It records dated research when evidence changes, reports the few highest-value improvements plainly, and leaves application behavior, global configuration, permissions, dependencies, production actions, and protected policy changes behind existing approval gates. The local finish loop records standing corrections and evidence-backed project lessons; it does not train a model or run on a schedule. Invoke the freshness review at those milestones.
+The workflow reconciles verified learning with canonical docs and provider adapters, checks current official model/provider guidance when it is relevant and exposed, audits code/process/security improvements, and records material changes in a dated report. `suggest-upgrades` emits a due signal when the newest `*-update-project-logic.md` report is more than 30 days old. Local start surfaces it, and the weekly GitHub workflow includes it in its summary. Neither runs an agent: they only produce a reminder. The workflow never trains a model or changes global tools, permissions, dependencies, production behavior, or protected policy without a separate authorized decision.
 
 ## What remains intentionally gated
 

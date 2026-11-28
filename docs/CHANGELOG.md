@@ -2,6 +2,12 @@
 
 All notable changes to this starter are recorded here.
 
+## 2026-11-28
+
+- Documented the full-history fast-forward path for older Project Starter checkouts and verified the release gates on a pre-Hermes ancestor without a local Hermes checkout.
+- Added a read-only existing-project catch-up inventory and a shared cross-agent workflow for mapping project structure, quality gates, and coding-agent harnesses before safe integration.
+- Added a 30-day current AI-practice review signal, a canonical self-review workflow for Codex/Claude Code/Cursor, explicit Project Starter dogfooding guidance, and provider/eval checks. The reminder is passive; it does not start an agent or alter policy.
+
 ## 2026-11-24
 
 - Added bounded project-local history recall at task start and a focused `project recall` command over Git subjects and canonical Markdown.
