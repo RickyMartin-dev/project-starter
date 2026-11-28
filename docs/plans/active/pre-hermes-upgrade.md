@@ -21,8 +21,8 @@ A user with an older checkout has a documented full-history update path, and a s
 
 ## Steps
 
-- [ ] Document the safe update path and its history/divergence boundary.
-- [ ] Simulate a fast-forward from the pre-Hermes baseline and run full gates without the Hermes checkout.
+- [x] Document the safe update path and its history/divergence boundary.
+- [x] Simulate a fast-forward from the pre-Hermes baseline and run full gates without the Hermes checkout.
 - [ ] Review the complete diff, commit all requested changes, and push `main`.
 
 ## Acceptance criteria
@@ -32,13 +32,15 @@ A user with an older checkout has a documented full-history update path, and a s
 ## Verification
 
 ```bash
-git worktree add --detach /tmp/projectstarter-pre-hermes 5bed5a1
-git -C /tmp/projectstarter-pre-hermes merge --ff-only main
-cd /tmp/projectstarter-pre-hermes
+git worktree add --detach /private/tmp/projectstarter-pre-hermes-78ae7af 5bed5a1
+git -C /private/tmp/projectstarter-pre-hermes-78ae7af merge --ff-only main
+cd /private/tmp/projectstarter-pre-hermes-78ae7af
 ./scripts/project check
 ./scripts/project release-check
 git diff --check
 ```
+
+Result: fast-forwarded `5bed5a1` to `78ae7af`; `./scripts/project check` and `./scripts/project release-check` passed with no `resources/hermes-agent/` directory. The temporary worktree was removed. Final main-branch checks and publication remain.
 
 ## Risks and recovery
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress: verify an update from a pre-Hermes Project Starter checkout, then push the reviewed changes to `origin/main`.
+In progress: publish the verified pre-Hermes-compatible update and finish the task archive.
 
 - Owner: Codex
 - Plan: [`docs/plans/active/pre-hermes-upgrade.md`](../plans/active/pre-hermes-upgrade.md)
@@ -17,7 +17,9 @@ In progress: verify an update from a pre-Hermes Project Starter checkout, then p
 
 - Added an older-checkout upgrade procedure to `docs/adopting-existing-repo.md`.
 - Identified `5bed5a1` as the pre-Hermes baseline and confirmed it is an ancestor of current `main`.
-- Next: commit all requested pending changes, fast-forward a temporary worktree from `5bed5a1` to the reviewed commit, run gates without `resources/hermes-agent/`, push `origin main`, and save this task snapshot.
+- Simulated a full-history fast-forward from pre-Hermes ancestor `5bed5a1` to `78ae7af`; `./scripts/project check` and `./scripts/project release-check` passed without `resources/hermes-agent/`, and the temporary worktree was removed.
+- Added the verified path and divergence recovery guidance to `docs/adopting-existing-repo.md` and `docs/CHANGELOG.md` (commit `78ae7af`).
+- Next: run final main-branch checks and finish/archive, then push all changes to `origin/main` and confirm the remote tip.
 
 ## Previous completed task: Project Starter self-improvement loop
 
