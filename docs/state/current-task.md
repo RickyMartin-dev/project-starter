@@ -2,10 +2,10 @@
 
 ## Status
 
-In progress: publish the verified pre-Hermes-compatible update and finish the task archive.
+Complete: verified the pre-Hermes fast-forward path, pushed the changes, and archived the task snapshot.
 
 - Owner: Codex
-- Plan: [`docs/plans/active/pre-hermes-upgrade.md`](../plans/active/pre-hermes-upgrade.md)
+- Plan: [`docs/plans/completed/pre-hermes-upgrade.md`](../plans/completed/pre-hermes-upgrade.md)
 
 ## Current decisions
 
@@ -19,7 +19,10 @@ In progress: publish the verified pre-Hermes-compatible update and finish the ta
 - Identified `5bed5a1` as the pre-Hermes baseline and confirmed it is an ancestor of current `main`.
 - Simulated a full-history fast-forward from pre-Hermes ancestor `5bed5a1` to `78ae7af`; `./scripts/project check` and `./scripts/project release-check` passed without `resources/hermes-agent/`, and the temporary worktree was removed.
 - Added the verified path and divergence recovery guidance to `docs/adopting-existing-repo.md` and `docs/CHANGELOG.md` (commit `78ae7af`).
-- Next: run final main-branch checks and finish/archive, then push all changes to `origin/main` and confirm the remote tip.
+- Final `./scripts/project check` and `./scripts/project release-check` passed on `main`; the pre-push hook also passed both gates.
+- Pushed commits `78ae7af` and `f54d158` to `origin/main`; confirmed `HEAD` and `origin/main` match at `f54d158b5b067c48af269383a59d05fc15734048`.
+- `./scripts/project finish --summary "Verified and pushed the pre-Hermes upgrade path to origin/main"` passed both full gates and saved the sanitized snapshot to `raw/project-snapshots/projectstarter-c3c767d8/2026-11-28T210010Z-codex-task.md`.
+- Final generated task records and the completed plan are ready to commit and push; no follow-up work remains for this task.
 
 ## Previous completed task: Project Starter self-improvement loop
 

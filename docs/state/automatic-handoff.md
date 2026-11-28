@@ -1,12 +1,12 @@
 # Automatic handoff
 
-- Updated: 2026-11-28 15:16 EST
-- Snapshot: `docs/compactions/2026-11-28-151613-automatic-session.md`
+- Updated: 2026-11-28 16:00 EST
+- Snapshot: `docs/compactions/2026-11-28-160010-automatic-session.md`
 - Mode: machine-generated, repository-local
 
 ## Latest outcome
 
-Added a safe monthly current-practice review loop, aligned provider entrypoints, and documented adoption decisions
+Verified and pushed the pre-Hermes upgrade path to origin/main
 
 ## Resume path
 
