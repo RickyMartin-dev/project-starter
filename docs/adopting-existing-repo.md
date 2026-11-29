@@ -45,11 +45,13 @@ The workflow reads the target's relevant product, architecture, quality, and age
 6. Keep the starter's generic templates and indexes. Do not copy its `docs/compactions/`, task plans, friction, lessons, retrospectives, research history, or verification logs into the adopting project's memory.
 7. Run `./scripts/project start --task "<first real task>"` after integration. Read `.agent-state/session-context.md`, verify how Git hooks were handled, run `./scripts/project check`, and add or document the application's own checks in its existing CI.
 
+When onboarding explicitly includes provider automation, add the provider's session-start entry alongside its current hooks and point it to `scripts/agent-session-start.sh`. Codex, Claude Code, and local Cursor sessions use the checked-in adapter; retain every existing hook and provider setting. The first session may require the user to review and trust the provider hook. Cursor cloud agents do not run `sessionStart` before the workspace becomes writable, so their shared repository instructions remain the fallback. Without the user's explicit onboarding request, catch-up remains an inventory and plan only.
+
 `./scripts/project start` preserves a configured custom hooks path and active native hooks. If no custom path or active native hook exists, it may set `core.hooksPath` to `.githooks`; inspect that status before adopting. The starter checks validate the starter contract, not the adopting application's behavior.
 
 ## What the workflow does not do
 
-Catch-up is not a blind installer. It does not copy files, execute project scripts or hooks, install dependencies, rewrite instructions, edit provider settings, or change CI. The agent can implement a requested integration after it understands the target; conflicts involving authority, permissions, secrets, hooks, MCP, or CI behavior stay reviewable and require the appropriate owner decision.
+Catch-up is not a blind installer. It does not copy files, execute project scripts or hooks, install dependencies, rewrite instructions, edit provider settings, or change CI. An unintegrated repository cannot run Project Starter hooks until an agent completes that one-time integration. The agent can implement a requested integration after it understands the target; conflicts involving authority, permissions, secrets, hooks, MCP, or CI behavior stay reviewable and require the appropriate owner decision.
 
 The inventory is deliberately bounded: nested instruction files are capped at 40, project manifest/task files at 60, and documentation files at 60. In a large monorepo, use the inventory to choose package roots, then run a focused catch-up for each application boundary.
 

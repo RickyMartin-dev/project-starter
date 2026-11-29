@@ -2,7 +2,7 @@
 
 Use this contract for every substantive user request. The user should not have to manage routine planning, context, verification, or handoff work.
 
-1. Read `AGENTS.md` and run `./scripts/project start --task "<the user request>"`.
+1. Read `AGENTS.md` and run `./scripts/project start --task "<the user request>"`. Provider SessionStart hooks may already have refreshed generic context; this task-aware call retrieves history for the user's actual request.
 2. Use the bounded history matches written into `.agent-state/session-context.md` as evidence. Check current instructions and state before acting on any old record; use `./scripts/project recall "<query>"` when a narrower search helps.
 3. Load only the task-relevant project brief, commands, architecture, current handoff, and active state.
    - Keep `.agent-state/second-brain-checkpoint.md` current after meaningful milestones; include decisions, completed work, verification, open work, and the next action, with no secrets or raw untrusted payloads.

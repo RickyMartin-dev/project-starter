@@ -6,12 +6,15 @@ This inventory describes files present in a fresh repository checkout. Invocatio
 
 | Capability | Codex | Claude Code | Cursor | What it does |
 | --- | --- | --- | --- | --- |
+| Session orientation | `.codex/hooks.json` → `SessionStart` | `.claude/settings.json` → `SessionStart` | `.cursor/hooks.json` → local `sessionStart` | Runs `scripts/agent-session-start.sh` to refresh generic local context and provide a concise read-first reminder. Task-aware start still runs from the shared repository instructions. |
 | Project catch-up | `.agents/skills/project-catchup/` → `$project-catchup` | `.claude/commands/catchup.md` → `/catchup` | `.cursor/commands/catchup.md` → `/catchup` | Reads a bounded inventory, maps an unfamiliar repo and its harnesses, and prepares safe integration steps from `prompts/catchup.md`. |
 | Framework compatibility | `.agents/skills/update-repo/` → `$update-repo` | `.claude/skills/update-repo/` → `/update-repo` | `.agents/skills/update-repo/` → `/update-repo` | Compares official framework changes with actual repo adapters, discovers new candidates periodically, and writes a dated compatibility report. |
 | Project logic refresh | `.agents/skills/update-project-logic/` → `$update-project-logic` | `.claude/skills/update-project-logic/` → `/update-project-logic` | `.agents/skills/update-project-logic/` → `/update-project-logic` | Cursor discovers Agent Skills from `.agents/skills/`; all providers route to one workflow that checks project-specific skill/role/verification gaps, reviews optional user examples of agent misses, and compares verified learning with current provider/model practice. |
 | Impeccable | `.agents/skills/impeccable/` → `$impeccable` | `.claude/skills/impeccable/` → `/impeccable` | `.cursor/skills/impeccable/` → `/impeccable` | UI/design direction, audits, polish, accessibility, responsive design, and optional edit hooks. |
 
 The Impeccable skill is bundled in all three provider directories. Its detector binary is downloaded on first use and is gitignored; core Project Starter commands do not need that binary. Claude and Cursor settings configure the design hook, so review the provider-specific hook settings before adopting them in a repository with custom settings.
+
+Session-start hooks are checked into provider settings and retain the existing Impeccable hooks. Review/trust the project hooks in each provider; Codex will not run untrusted project hooks. Cursor cloud agents may skip `sessionStart` while the workspace is read-only. All providers still rely on `AGENTS.md` for task-specific `start --task` and the fallback path.
 
 ## Shared workflow commands
 

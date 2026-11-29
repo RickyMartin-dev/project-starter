@@ -145,6 +145,7 @@ required_files=(
   ".github/workflows/security.yml"
   ".github/workflows/upgrade-review.yml"
   "scripts/project"
+  "scripts/agent-session-start.sh"
   "scripts/snapshot-next-action.sh"
   "scripts/check-starter.sh"
   "scripts/check-secrets.sh"
@@ -187,6 +188,11 @@ for file in "${required_files[@]}"; do
     failures=$((failures + 1))
   fi
 done
+
+if [[ ! -x scripts/agent-session-start.sh ]]; then
+  printf 'session startup helper must be executable: scripts/agent-session-start.sh\n' >&2
+  failures=$((failures + 1))
+fi
 
 for path in CHANGELOG.md CONTRIBUTING.md; do
   if [[ -e "$path" ]]; then

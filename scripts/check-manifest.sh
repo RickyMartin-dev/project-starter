@@ -10,7 +10,7 @@ if [[ ! -f "$manifest" ]]; then
 fi
 
 failures=0
-for key in schemaVersion templateVersion sourceOfTruth doctorCommand releaseCheckCommand startCommand catchupCommand catchupPrompt codexCatchupSkill claudeCatchupCommand cursorCatchupCommand finishCommand historyRecallCommand historySearchScope autopilotPrompt localContextDirectory automaticHandoff hooksDirectory learningProposalDirectory promotionPrompt compactionCommand compactionDirectory snapshotArchiveHelper snapshotArchiveDirectory snapshotArchiveEnvironmentVariable codexProjectSkill claudeProjectSkill cursorProjectLogicSkillSource projectLogicPrompt currentPracticeReviewCadence codexUpdateRepoSkill claudeUpdateRepoSkill cursorUpdateRepoSkillSource updateRepoPrompt frameworkCompatibilityReviewCadence researchCommand researchDirectory upgradeCommand upgradeSuggestionCommand upgradeDirectory specialistCommand specialistDirectory specialistFactoryPrompt presentationArtifact workflowIds hardeningChecks adapterSurfaces durableState mutableProjectFiles upgradePolicy; do
+for key in schemaVersion templateVersion sourceOfTruth doctorCommand releaseCheckCommand startCommand sessionStartHelper automaticSessionStartProviders catchupCommand catchupPrompt codexCatchupSkill claudeCatchupCommand cursorCatchupCommand finishCommand historyRecallCommand historySearchScope autopilotPrompt localContextDirectory automaticHandoff hooksDirectory learningProposalDirectory promotionPrompt compactionCommand compactionDirectory snapshotArchiveHelper snapshotArchiveDirectory snapshotArchiveEnvironmentVariable codexProjectSkill claudeProjectSkill cursorProjectLogicSkillSource projectLogicPrompt currentPracticeReviewCadence codexUpdateRepoSkill claudeUpdateRepoSkill cursorUpdateRepoSkillSource updateRepoPrompt frameworkCompatibilityReviewCadence researchCommand researchDirectory upgradeCommand upgradeSuggestionCommand upgradeDirectory specialistCommand specialistDirectory specialistFactoryPrompt presentationArtifact workflowIds hardeningChecks adapterSurfaces durableState mutableProjectFiles upgradePolicy; do
   if ! grep -qE "^[[:space:]]+\"$key\"[[:space:]]*:" "$manifest"; then
     printf 'manifest missing key: %s\n' "$key" >&2
     failures=$((failures + 1))
@@ -113,6 +113,8 @@ expected_values=(
   '"doctorCommand": "./scripts/project doctor"'
   '"releaseCheckCommand": "./scripts/project release-check"'
   '"startCommand": "./scripts/project start --task <request>"'
+  '"sessionStartHelper": "scripts/agent-session-start.sh"'
+  '"automaticSessionStartProviders": "Codex, Claude Code, and local Cursor sessions; provider hooks must be enabled and trusted"'
   '"catchupCommand": "./scripts/project catchup [--target PATH] [--json]"'
   '"catchupPrompt": "prompts/catchup.md"'
   '"codexCatchupSkill": ".agents/skills/project-catchup/SKILL.md"'
@@ -161,7 +163,7 @@ for value in "${expected_values[@]}"; do
   fi
 done
 
-for path in AGENTS.md CLAUDE.md .agents/skills .agents/skills/update-project-logic/SKILL.md .agents/skills/project-catchup/SKILL.md .agents/skills/update-repo/SKILL.md .claude/rules .claude/commands .claude/commands/catchup.md .claude/skills .claude/skills/update-repo/SKILL.md .cursor/rules .cursor/commands .cursor/commands/catchup.md docs/state docs/state/proposals docs/compactions docs/research docs/upgrades agents agents/specialists .lavish .githooks prompts/promote.md prompts/factory.md prompts/autopilot.md prompts/catchup.md prompts/update-project-logic.md prompts/update-repo.md docs/automation.md scripts/archive_snapshot.py scripts/check-catchup.sh scripts/check-update-repo.sh; do
+for path in AGENTS.md CLAUDE.md .agents/skills .agents/skills/update-project-logic/SKILL.md .agents/skills/project-catchup/SKILL.md .agents/skills/update-repo/SKILL.md .claude/rules .claude/commands .claude/commands/catchup.md .claude/skills .claude/skills/update-repo/SKILL.md .cursor/rules .cursor/commands .cursor/commands/catchup.md docs/state docs/state/proposals docs/compactions docs/research docs/upgrades agents agents/specialists .lavish .githooks prompts/promote.md prompts/factory.md prompts/autopilot.md prompts/catchup.md prompts/update-project-logic.md prompts/update-repo.md docs/automation.md scripts/agent-session-start.sh scripts/archive_snapshot.py scripts/check-catchup.sh scripts/check-update-repo.sh; do
   if [[ ! -e "$ROOT_DIR/$path" ]]; then
     printf 'manifest-referenced path is missing: %s\n' "$path" >&2
     failures=$((failures + 1))

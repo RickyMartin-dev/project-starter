@@ -2,33 +2,28 @@
 
 ## Status
 
-Complete: full repository hardening and release readiness for the Project Starter agent harness.
+Complete: integrated Project Starter repos now refresh agent orientation automatically when a supported provider session opens.
 
 - Owner: Codex
-- Plan: `docs/plans/completed/repo-hardening.md`
+- Plan: `docs/plans/completed/auto-session-onboarding.md`
 
 ## Decisions
 
-- Treat tracked `.codex/` configuration as shared code and keep ignored or untracked local Codex state out of content scans.
-- Reject symlinked local state and generated output paths before writes.
-- Suppress repository-configured fsmonitor hooks on status calls used for orientation and archival.
-- Bound archive hook JSON and use unique atomic temporary files.
+- Provider SessionStart hooks refresh generic context; the agent still runs task-aware start after the request arrives.
+- Hook startup is additive, bounded, and fail-open; no prompt or transcript data is read.
+- Existing projects stay untouched until a one-time, explicit onboarding integration.
 
 ## Completed work and verification
 
-- Hardened secret scanning, project output paths, archive operations, and catch-up JSON control-character handling.
-- Added regression coverage for hostile paths, tracked Codex config, symlink escapes, fsmonitor hooks, and oversized hook input.
-- Passed targeted syntax, hardening, archive, catch-up, and automation checks.
-- `./scripts/project check` passed all contract, security, memory, archive, adapter, design, onboarding, and automation checks.
-- Rejected symlinked archive roots before writes and added a regression fixture; macOS `/tmp` and `/var` aliases are normalized narrowly so standard temp paths remain usable.
-- Guarded successful archive cleanup from unlinking a warning marker through symlinked local state; the fixture now covers both failed and successful archive paths.
-- Preserve `..` components while checking archive paths so they cannot lexically normalize away a symlink; added a nested symlink fixture.
-- Corrected the secret-scan fallback documentation to distinguish allowlist exclusions from local-state exclusions.
-- Targeted snapshot archive, shell syntax, Python compilation, and whitespace checks pass after the final path-normalization change.
-- `./scripts/project finish` passed its full starter and release gates, generated the automatic snapshot and handoff, and reported `automatic finish passed`.
-- The first optional-vault write was blocked by the sandbox; the one authorized retry succeeded and printed `snapshot archived`.
-- `.agent-state/second-brain-archive-warning.md` is absent after the successful retry.
+- Added a provider-neutral session-start helper and hooks for Codex, Claude Code, and local Cursor.
+- Preserved existing Impeccable hooks and added fail-open tests for the provider response shapes.
+- Updated automation and adoption documentation, provider capability inventory, architecture, manifest, README, and readiness report.
+- Initial full check exposed a hardening-fixture copy omission; the fixture now includes the new helper.
+- `python3 -m json.tool` validated all provider hook manifests; `git diff --check` passed.
+- `./scripts/project check` and the final `./scripts/project release-check` passed, including automation, presentation, design, hardening, and catch-up fixtures.
+- The report identifies that live provider-runtime and real-adopter smoke tests remain unverified; no outcome or token-cost gains are claimed.
+- `./scripts/project finish` passed and generated the automatic snapshot and handoff; the required sanitized task snapshot was saved to the shared vault after the sandbox blocked the initial write.
 
 ## Open work
 
-- No implementation work remains. The hardening and task-closeout commits are pushed to `main`; begin new projects with `./scripts/project start` or existing-project adoption with `./scripts/project catchup --target PATH` followed by `prompts/catchup.md`.
+- No implementation or verification work remains.

@@ -4,7 +4,11 @@ The default path is intentionally automatic. A user should be able to focus on t
 
 ## What happens automatically
 
-At the start of a substantive agent session, the agent runs:
+When an enabled provider hook starts a session, it automatically runs the generic orientation step through `scripts/agent-session-start.sh`. Codex, Claude Code, and local Cursor share this small helper. It refreshes local state and injects a short reminder to read the shared contract; it makes no network or model calls. Cursor cloud agents do not run `sessionStart` hooks before a writable environment is ready, so their shared rule remains the fallback.
+
+Provider hooks are ordinary project configuration. Review and trust them in the provider when prompted; Project Starter never bypasses that trust boundary. Codex documents project hooks as trusted-project configuration in its [hook reference](https://learn.chatgpt.com/docs/hooks). Claude Code and Cursor use their respective [hook systems](https://code.claude.com/docs/en/hooks) and [hook documentation](https://cursor.com/docs/hooks).
+
+At the start of each substantive task, the agent still runs the task-aware form:
 
 ```bash
 ./scripts/project start --task "the user's request"
@@ -18,6 +22,8 @@ This command is idempotent and local-only. It:
 - runs the quick starter contract check (required files, shell syntax, and whitespace), not the slower security fixture suite;
 - surfaces only evidence-backed upgrade signals; it stays quiet when the repo has none;
 - searches Git commit subjects and canonical project Markdown for up to five task-related history matches and writes sanitized snippets into local context.
+
+The session hook calls `start --json` without a task because it runs before the new user request is available. The task-aware command above adds relevant history for the current request. If a hook is unavailable or fails, the agent follows `AGENTS.md` and runs this command directly; the hook reports setup problems without blocking the session.
 
 The history search is lexical and deliberately bounded. It does not search raw transcripts, `.agent-state/`, ignored `resources/`, external services, or non-project repositories. Results are historical evidence, not current instructions. The agent reads the generated context before acting. Run `./scripts/project recall "<query>" [--limit 1-10]` for an explicit search.
 
@@ -75,6 +81,8 @@ The agent should not ask the user to manually maintain routine project-managemen
 4. run the documented project checks plus starter checks;
 5. capture a compaction snapshot and handoff;
 6. surface only decisions that genuinely require owner authority.
+
+This automation begins after the Project Starter layer has been integrated into a repository. A repository with no starter files or provider adapters cannot run its hooks yet. For that first adoption, clone this starter beside the target, run the read-only `project catchup` inventory, and follow [`docs/adopting-existing-repo.md`](adopting-existing-repo.md). Merge session hooks additively with the target's existing provider configuration; do not replace its hook file. Existing-project discovery stays read-only until the user asks to onboard that named target.
 
 ## Project logic refresh
 

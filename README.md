@@ -19,7 +19,7 @@ The starter keeps the shared contract small, puts durable project knowledge in p
 - Compaction snapshots and a second-brain index so full project context survives long sessions and model switches.
 - Fresh research comparisons, deterministic upgrade suggestions, and bounded specialist role cards for UI, UX, Python, trading, and any project-specific domain.
 - Committed Lavish walkthroughs and a current HTML readiness report for visual review.
-- Automatic session orientation, local context refresh, Git hooks, verification, compaction, and handoff through `./scripts/project start` and `./scripts/project finish`.
+- Automatic provider session orientation for Codex, Claude Code, and local Cursor, plus local context refresh, Git hooks, verification, compaction, and handoff through `./scripts/project start` and `./scripts/project finish`.
 
 ## Quick start
 
@@ -27,7 +27,8 @@ The starter keeps the shared contract small, puts durable project knowledge in p
 git clone https://github.com/RickyMartin-dev/project-starter.git my-project
 cd my-project
 
-# Agents run this automatically at the start of substantive work.
+# Provider hooks refresh generic context when a trusted local agent session opens.
+# Agents run this task-aware form before substantive work.
 ./scripts/project start --task "Build the first version of my project"
 
 # Review and tailor the project brief, commands, architecture, and quality gates
@@ -67,7 +68,7 @@ For an existing repository, run [`./scripts/project catchup --target <path> --js
 
 ## The operating loop
 
-1. Orient: run `./scripts/project start --task "<request>"`; review its bounded local history matches as evidence, then read `AGENTS.md`, the relevant project brief, architecture docs, and active plan.
+1. Orient: provider SessionStart hooks refresh generic context when enabled; before substantive work, run `./scripts/project start --task "<request>"` to retrieve task-specific history. Read its bounded matches as evidence, then read `AGENTS.md`, the relevant project brief, architecture docs, and active plan.
 2. Plan: write a small, testable plan under `docs/plans/active/`.
 3. Implement: make the smallest coherent change and keep the plan current.
 4. Verify: run the repository's checks plus `./scripts/project check`.
@@ -93,9 +94,9 @@ Use [`docs/learning-path.md`](docs/learning-path.md) to grow autonomy in stages:
 
 | Tool | Shared entry point | Native extras in this starter |
 | --- | --- | --- |
-| Codex | `AGENTS.md` | Repo skills live in `.agents/skills/`; invoke `$update-repo`, `$update-project-logic`, or `$project-catchup`. |
-| Claude Code | `CLAUDE.md` → `@AGENTS.md` | `.claude/skills/` exposes `/update-repo` and `/update-project-logic`; use `/catchup` to orient in an existing project. |
-| Cursor | `AGENTS.md` plus `.cursor/rules/` | Discovers shared `/update-repo` and `/update-project-logic` skills from `.agents/skills/`; `.cursor/commands/` exposes `/catchup` and other workflows. |
+| Codex | `AGENTS.md` | Trusted `.codex/hooks.json` refreshes session context; repo skills live in `.agents/skills/`; invoke `$update-repo`, `$update-project-logic`, or `$project-catchup`. |
+| Claude Code | `CLAUDE.md` → `@AGENTS.md` | `.claude/settings.json` refreshes session context; `.claude/skills/` exposes `/update-repo` and `/update-project-logic`; use `/catchup` for existing-project onboarding. |
+| Cursor | `AGENTS.md` plus `.cursor/rules/` | Local `.cursor/hooks.json` refreshes session context; cloud agents skip session-start hooks before writable mode. Discovers shared `/update-repo` and `/update-project-logic` skills; `.cursor/commands/` exposes `/catchup` and other workflows. |
 | Other agents | `README.md`, `docs/`, and `prompts/` | Use `./scripts/project catchup` to inventory a repo, then follow `prompts/catchup.md`. |
 
 Keep the shared source of truth in `AGENTS.md` and `docs/`. Native adapter files should point to that source, not fork it into competing rulebooks.

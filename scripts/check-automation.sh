@@ -20,8 +20,33 @@ for command in 'start_session' 'finish_session' 'refresh_local_context' 'automat
   fi
 done
 
+for hook in .codex/hooks.json .claude/settings.json .cursor/hooks.json; do
+  if ! grep -qF 'agent-session-start.sh' "$hook"; then
+    printf 'automation check missing automatic session startup in %s.\n' "$hook" >&2
+    failures=$((failures + 1))
+  fi
+done
+
+for hook_event in '"SessionStart"' '"sessionStart"'; do
+  if ! grep -RqsF "$hook_event" .codex/hooks.json .claude/settings.json .cursor/hooks.json; then
+    printf 'automation check missing provider SessionStart event: %s\n' "$hook_event" >&2
+    failures=$((failures + 1))
+  fi
+done
+
+if ! grep -qF 'hookEventName":"SessionStart' scripts/agent-session-start.sh || \
+   ! grep -qF 'additional_context' scripts/agent-session-start.sh || \
+   ! grep -qF 'start --json' scripts/agent-session-start.sh; then
+  printf 'automation check found an incomplete provider session-start adapter.\n' >&2
+  failures=$((failures + 1))
+fi
+
 if [[ ! -x scripts/snapshot-next-action.sh ]]; then
   printf 'automation check helper is missing or not executable: scripts/snapshot-next-action.sh\n' >&2
+  failures=$((failures + 1))
+fi
+if [[ ! -x scripts/agent-session-start.sh ]]; then
+  printf 'automation check helper is missing or not executable: scripts/agent-session-start.sh\n' >&2
   failures=$((failures + 1))
 fi
 
@@ -114,6 +139,7 @@ fi
 project_fixture="$fixture_dir/project"
 mkdir -p \
   "$project_fixture/scripts" \
+  "$project_fixture/.agentic" \
   "$project_fixture/docs/templates" \
   "$project_fixture/docs/plans/active" \
   "$project_fixture/docs/compactions" \
@@ -121,7 +147,8 @@ mkdir -p \
   "$project_fixture/docs/research" \
   "$project_fixture/agents/specialists" \
   "$project_fixture/.githooks"
-cp -p scripts/project scripts/snapshot-next-action.sh scripts/learning-evidence.sh "$project_fixture/scripts/"
+cp -p scripts/project scripts/agent-session-start.sh scripts/snapshot-next-action.sh scripts/learning-evidence.sh "$project_fixture/scripts/"
+printf '{"schemaVersion":1}\n' > "$project_fixture/.agentic/manifest.json"
 cp docs/templates/plan.md "$project_fixture/docs/templates/plan.md"
 cat > "$project_fixture/scripts/check-starter.sh" <<'EOF'
 #!/usr/bin/env bash
@@ -246,6 +273,32 @@ for secret in "$aws_session_key" "$github_pat" "$slack_token" "$api_key" "$priva
     break
   fi
 done
+
+rm -rf "$project_fixture/.agent-state"
+session_start_output="$(cd "$fixture_dir" && "$project_fixture/scripts/agent-session-start.sh" codex)"
+if [[ ! -f "$project_fixture/.agent-state/session-context.md" ]] || \
+   ! grep -qF 'hookSpecificOutput' <<<"$session_start_output" || \
+   ! grep -qF 'session-context.md' <<<"$session_start_output"; then
+  printf 'Codex session-start hook did not prepare and identify local context from an unrelated cwd.\n' >&2
+  failures=$((failures + 1))
+fi
+claude_start_output="$("$project_fixture/scripts/agent-session-start.sh" claude)"
+cursor_start_output="$("$project_fixture/scripts/agent-session-start.sh" cursor)"
+if ! grep -qF 'hookEventName":"SessionStart' <<<"$claude_start_output" || \
+   ! grep -qF 'additional_context' <<<"$cursor_start_output"; then
+  printf 'provider session-start output does not match each provider context format.\n' >&2
+  failures=$((failures + 1))
+fi
+
+mv "$project_fixture/scripts/check-starter.sh" "$project_fixture/scripts/check-starter.pass.sh"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$project_fixture/scripts/check-starter.sh"
+chmod +x "$project_fixture/scripts/check-starter.sh"
+if ! startup_warning="$("$project_fixture/scripts/agent-session-start.sh" codex 2>&1)" || \
+   ! grep -qF 'did not complete' <<<"$startup_warning"; then
+  printf 'session-start hook did not fail open with an actionable diagnostic.\n' >&2
+  failures=$((failures + 1))
+fi
+mv "$project_fixture/scripts/check-starter.pass.sh" "$project_fixture/scripts/check-starter.sh"
 
 # Repository status helpers must not execute a contributor-configured fsmonitor
 # command merely to prepare the session context.

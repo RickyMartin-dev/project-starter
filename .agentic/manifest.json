@@ -6,6 +6,8 @@
   "doctorCommand": "./scripts/project doctor",
   "releaseCheckCommand": "./scripts/project release-check",
   "startCommand": "./scripts/project start --task <request>",
+  "sessionStartHelper": "scripts/agent-session-start.sh",
+  "automaticSessionStartProviders": "Codex, Claude Code, and local Cursor sessions; provider hooks must be enabled and trusted",
   "catchupCommand": "./scripts/project catchup [--target PATH] [--json]",
   "catchupPrompt": "prompts/catchup.md",
   "codexCatchupSkill": ".agents/skills/project-catchup/SKILL.md",
@@ -108,7 +110,8 @@
     ".cursor/skills/",
     ".cursor/agents/",
     ".cursor/hooks.json",
-    ".codex/hooks.json"
+    ".codex/hooks.json",
+    "scripts/agent-session-start.sh"
   ],
   "durableState": "docs/state/",
   "mutableProjectFiles": [

@@ -110,14 +110,14 @@
         <div>
           <h1 class="lv-title" id="hero-title">Project Starter · Readiness review</h1>
           <p class="lv-lede">A low-setup, repository-local workbench that helps coding agents understand a project, do verifiable work, retain useful context, and improve their project-specific guidance over time.</p>
-          <p class="report-meta">Repository source review · current branch · 2026-11-28</p>
+          <p class="report-meta">Repository source review · current branch · 2026-11-29</p>
           <ul class="lv-chips" aria-label="Project characteristics">
             <li>Bash + Git</li>
             <li>Local, reviewable memory</li>
             <li>Human-reviewed improvement</li>
             <li>No service or model training</li>
           </ul>
-          <p class="lv-note report-callout"><strong>Readout:</strong> This hardening pass closes gaps in tracked agent-config scanning, symlink-safe local writes, Git status hook execution, and archive input and vault-path handling. The full starter and release gates pass. The larger readiness limits remain: real adopter integration and measurable agent-quality or token-cost results have not been established.</p>
+          <p class="lv-note report-callout"><strong>Readout:</strong> Session-start orientation is now wired for Codex, Claude Code, and local Cursor, with existing design hooks preserved and failures kept non-blocking. Local fixtures verify provider context formats and startup behavior. The remaining readiness limits are live client/version checks, real adopter integration, and unmeasured agent-quality or token-cost results.</p>
         </div>
       </header>
 
@@ -137,7 +137,7 @@
             <path class="d-edge" d="M768 82 H798" marker-end="url(#flow-arrow)" id="flow-edge-3"><title>Verified work is captured as durable project evidence</title></path>
             <path class="d-edge" d="M1036 82 H1066" marker-end="url(#flow-arrow)" id="flow-edge-4"><title>Project evidence informs the next capability review</title></path>
             <g id="flow-node-repo"><title>Understand the project through a bounded catch-up inventory or project brief</title><rect class="d-node" x="12" y="36" width="220" height="92" rx="14"/><text class="d-label" x="30" y="73">Know the repo</text><text class="d-sub" x="30" y="99">catchup or project brief</text></g>
-            <g id="flow-node-plan"><title>Start a task with local context, then make a plan when the work needs one</title><rect class="d-node" x="280" y="36" width="220" height="92" rx="14"/><text class="d-label" x="298" y="73">Orient and plan</text><text class="d-sub" x="298" y="99">start · recall · plan</text></g>
+            <g id="flow-node-plan"><title>Refresh generic session context, then add bounded task history and plan when the work needs one</title><rect class="d-node" x="280" y="36" width="220" height="92" rx="14"/><text class="d-label" x="298" y="73">Orient and plan</text><text class="d-sub" x="298" y="99">session start · recall · plan</text></g>
             <g id="flow-node-build"><title>Build the requested product behavior and run its documented checks plus starter checks</title><rect class="d-node" x="548" y="36" width="220" height="92" rx="14"/><text class="d-label" x="566" y="73">Build and verify</text><text class="d-sub" x="566" y="99">product + starter checks</text></g>
             <g id="flow-node-finish"><title>Finish captures a snapshot, handoff, learning review, and optional local archive</title><rect class="d-node" x="816" y="36" width="220" height="92" rx="14"/><text class="d-label" x="834" y="73">Finish and learn</text><text class="d-sub" x="834" y="99">snapshot · handoff · friction</text></g>
             <g id="flow-node-review"><title>Periodic project-logic review checks capability coverage, user feedback, and current practice</title><rect class="d-node" x="1084" y="36" width="250" height="92" rx="14"/><text class="d-label" x="1102" y="73">Review and improve</text><text class="d-sub" x="1102" y="99">skills · feedback · checks</text></g>
@@ -166,6 +166,7 @@
             <p>Finish groups repeated friction and records a learning review. Skills, role cards, and proposals stay reviewable; protected policy and permissions do not change automatically.</p>
           </div>
         </div>
+        <p class="lv-note review-note"><strong>Opening an integrated repo:</strong> supported local provider hooks refresh generic context automatically. The task-aware start still runs from <code>AGENTS.md</code> after the request arrives. Hook trust is controlled by the provider, and Cursor cloud agents use the instruction fallback before writable setup.</p>
         <p class="lv-note review-note"><strong>Learning means better project context and methods.</strong> It is not model fine-tuning, a shared external memory service, or a guarantee that later code will be better. See <a href="../docs/agent-capabilities.md">capabilities</a> and the <a href="../docs/learning-path.md">learning path</a>.</p>
       </section>
 
@@ -181,8 +182,9 @@
                 <td><span class="status-word">Fresh clone</span><br>Starting a product from this template</td>
                 <td><pre class="code-block">git clone https://github.com/RickyMartin-dev/project-starter.git my-project
 cd my-project
+# Open a supported provider session
 ./scripts/project start --task "Describe the first task"</pre></td>
-                <td>Read <code>AGENTS.md</code>, then tailor <code>docs/project-brief.md</code>, <code>docs/project-commands.md</code>, and <code>docs/architecture.md</code> before relying on the starter's baseline as product truth. Add the application's own quality checks.</td>
+                <td>Once the provider hook is enabled/trusted, it refreshes generic orientation on session start. The agent's task-aware command adds relevant history. Read <code>AGENTS.md</code>, then tailor the product brief, commands, architecture, and quality gates.</td>
               </tr>
               <tr>
                 <td><span class="status-word">Existing project</span><br>Adding the harness to a repository that already has an agent setup</td>
@@ -206,9 +208,9 @@ git pull --ff-only origin main
 
       <section class="lv-section report-section" id="workflow" aria-labelledby="workflow-title">
         <h2 class="lv-h2" id="workflow-title">Use the layer efficiently</h2>
-        <p class="lv-intro">The routine path is agent-operated. Load the shared contract once, then open only the task-relevant docs, skill, and checks. Start is the quick path; finish runs the full starter and release gates.</p>
+        <p class="lv-intro">The provider hook refreshes generic orientation when a supported local session opens. The agent then uses the actual request for task-specific history. Load the shared contract once, then open only task-relevant docs, skills, and checks. Start is the quick path; finish runs the full starter and release gates.</p>
         <ol class="lv-steps report-steps">
-          <li><div><h3>Orient</h3><p>Run <code>./scripts/project start --task "..."</code>, read <code>AGENTS.md</code>, and open <code>.agent-state/session-context.md</code>. Its bounded history matches are evidence, not current instructions.</p></div></li>
+          <li><div><h3>Orient</h3><p>Session hooks refresh generic context; before substantive work, run <code>./scripts/project start --task "..."</code>, read <code>AGENTS.md</code>, and review bounded history matches as evidence, not current instructions.</p></div></li>
           <li><div><h3>Plan only as needed</h3><p>Use <code>./scripts/project plan &lt;slug&gt; "..."</code> for substantial work. Keep a trivial fix direct; use a focused prompt or skill only when it fits the task.</p></div></li>
           <li><div><h3>Verify the product and the starter</h3><p>Run the adopting app's documented tests/build checks, then <code>./scripts/project check</code>. Use <code>./scripts/project release-check</code> before publishing.</p></div></li>
           <li><div><h3>Keep useful learning</h3><p>Finish verified work with <code>./scripts/project finish --summary "..."</code>. It writes a local snapshot and handoff; a shared archive is optional and off unless configured.</p></div></li>
@@ -237,9 +239,9 @@ git pull --ff-only origin main
           <table class="lv-table report-table">
             <thead><tr><th scope="col">Provider</th><th scope="col">Available after checkout</th><th scope="col">Useful entrypoints</th></tr></thead>
             <tbody>
-              <tr><td>Codex</td><td><code>.agents/skills/</code> includes <code>project-catchup</code>, <code>update-project-logic</code>, and <code>impeccable</code>.</td><td><code>$project-catchup</code> maps an existing repository; <code>$update-project-logic</code> reviews project guidance and current practice; <code>$impeccable</code> supports UI/design tasks.</td></tr>
-              <tr><td>Claude Code</td><td><code>.claude/skills/</code> includes project-logic and Impeccable skills. <code>.claude/commands/</code> contains 12 shared workflow adapters, including catch-up, plan, verify, review, learn, research, upgrade, and specialist.</td><td>Use <code>/catchup</code>, <code>/update-project-logic</code>, <code>/impeccable</code>, and the task-matched shared command. Claude Code instructions route back to <code>AGENTS.md</code>.</td></tr>
-              <tr><td>Cursor</td><td>Discovers the shared <code>.agents/skills/update-project-logic/</code>; <code>.cursor/skills/impeccable/</code> and 12 <code>.cursor/commands/</code> adapters are included.</td><td>Use <code>/update-project-logic</code>, <code>/impeccable</code>, <code>/catchup</code>, and the shared plan/review/verification commands. The project-logic skill is not duplicated in Cursor command files.</td></tr>
+              <tr><td>Codex</td><td><code>.codex/hooks.json</code> refreshes session context after hook trust; <code>.agents/skills/</code> includes catch-up, project-logic, and Impeccable.</td><td><code>$project-catchup</code> maps an existing repository; <code>$update-project-logic</code> reviews project guidance and current practice; <code>$impeccable</code> supports UI/design tasks.</td></tr>
+              <tr><td>Claude Code</td><td><code>.claude/settings.json</code> refreshes session context and retains the design hook. <code>.claude/skills/</code> and 12 shared workflow commands are included.</td><td>Use <code>/catchup</code>, <code>/update-project-logic</code>, <code>/impeccable</code>, and the task-matched shared command. Claude Code instructions route back to <code>AGENTS.md</code>.</td></tr>
+              <tr><td>Cursor</td><td>Local <code>.cursor/hooks.json</code> refreshes context; shared skills and 12 <code>.cursor/commands/</code> adapters are included.</td><td>Use <code>/update-project-logic</code>, <code>/impeccable</code>, <code>/catchup</code>, and the shared plan/review/verification commands. Cursor cloud sessions skip this hook before writable setup.</td></tr>
               <tr><td>Other coding agents</td><td><code>AGENTS.md</code>, <code>README.md</code>, <code>docs/</code>, <code>prompts/</code>, and <code>./scripts/project</code>.</td><td>Read the shared contract; run <code>./scripts/project catchup</code> to inventory a target; follow the relevant prompt. Native skill/command discovery is not guaranteed.</td></tr>
             </tbody>
           </table>
@@ -279,7 +281,7 @@ git pull --ff-only origin main
           <table class="lv-table report-table">
             <thead><tr><th scope="col">Goal</th><th scope="col">What the repo provides</th><th scope="col">Assessment</th></tr></thead>
             <tbody>
-              <tr><td>Low setup</td><td>Bash/Git CLI, no app runtime or required service. Existing projects have a capped read-only catch-up inventory and guided merge plan.</td><td><span class="status-word">Good base</span> A new clone is simple; integrating files into a real existing harness still needs review.</td></tr>
+              <tr><td>Low setup</td><td>Bash/Git CLI, no app runtime or required service. Supported local sessions auto-refresh context; existing projects have a capped read-only catch-up inventory and guided merge plan.</td><td><span class="status-word">Good base</span> New clones need provider hook trust; existing integrations still need a reviewed first-time merge.</td></tr>
               <tr><td>Low token overhead</td><td>Short root map, task-specific prompts and skills, bounded lexical history retrieval, and no always-on model call.</td><td><span class="status-word">Designed for it</span> Token savings are not measured by task or provider.</td></tr>
               <tr><td>Understand a project over time</td><td>Project brief, architecture, decisions, plans, friction, lessons, research, snapshots, Git subject recall, and optional local archiving.</td><td><span class="status-word">Implemented</span> Memory stays local and reviewable; relevance still depends on agents reading and checking it.</td></tr>
               <tr><td>Become more capable for this project</td><td>Periodic context-aware review maps the real work to available skills, role cards, and verification. Optional user examples help diagnose misses.</td><td><span class="status-word">Process exists</span> Quality improvement from the new review has not been measured yet.</td></tr>
@@ -298,6 +300,7 @@ git pull --ff-only origin main
               <li>Source wiring for the shared contract, CLI, skills, provider surfaces, memory, and improvement loop.</li>
               <li>Read-only catch-up fixtures, freshness boundary cases, and cross-provider prompt/eval contracts.</li>
               <li>Separate project-logic and framework-review freshness fixtures; `update-repo` routes to Codex, Claude Code, and Cursor skill surfaces.</li>
+              <li>Session-start helper fixtures verify generic context refresh, Codex/Claude/Cursor output shapes, and fail-open behavior; provider config keeps the existing design hooks.</li>
               <li>Starter and release gates; pre-Hermes fast-forward simulation without a local Hermes checkout.</li>
               <li>Security fixtures for tracked provider config, symlink escapes, fsmonitor hooks, hostile paths, and bounded archive input.</li>
             </ul>
@@ -306,7 +309,7 @@ git pull --ff-only origin main
             <h3>Not demonstrated by these checks</h3>
             <ul>
               <li>Better agent outcomes, fewer retries, or lower token/time cost on real tasks.</li>
-              <li>Live skill discovery and hook behavior in every installed client or linked worktree.</li>
+              <li>Live skill discovery and session-hook behavior in every installed client or linked worktree; these checks validate local config and script behavior, not provider runtime.</li>
               <li>Time and conflict rate while integrating the starter into a real, non-empty application repo.</li>
             </ul>
           </div>
@@ -331,6 +334,7 @@ git pull --ff-only origin main
           <li><a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra" target="_blank" rel="noopener noreferrer">OpenAI · Rethinking skills and prompts</a><br>Short always-loaded context and task-specific procedural guidance; checked 2026-11-28.</li>
           <li><a href="https://developers.openai.com/blog/eval-skills" target="_blank" rel="noopener noreferrer">OpenAI · Testing Agent Skills systematically with evals</a><br>Evaluate activation, process, outcome, cleanliness, and efficiency; checked 2026-11-28.</li>
           <li><a href="https://github.com/agentskills/agentskills" target="_blank" rel="noopener noreferrer">Agent Skills specification</a> · <a href="https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation" target="_blank" rel="noopener noreferrer">Anthropic · Skills donated to AAIF</a><br>Portable skill format and standards stewardship; checked 2026-11-28.</li>
+          <li><a href="https://learn.chatgpt.com/docs/hooks" target="_blank" rel="noopener noreferrer">Codex hooks</a> · <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener noreferrer">Claude Code hooks</a> · <a href="https://cursor.com/docs/hooks" target="_blank" rel="noopener noreferrer">Cursor hooks</a><br>Session-start lifecycle, context output, trust, and environment limits; checked 2026-11-28.</li>
           <li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands" target="_blank" rel="noopener noreferrer">GitHub Actions workflow commands</a><br>Run-summary surface used for weekly suggestions; checked 2026-11-28.</li>
         </ul>
         <p class="lv-note review-note"><strong>Limits:</strong> no external agent session, product task benchmark, or adopter integration study was run for this report. The user-provided “seamless animation” line is treated as an illustrative example, not an observed incident. No agent-quality improvement is claimed.</p>
@@ -348,6 +352,7 @@ git pull --ff-only origin main
               <tbody>
                 <tr><td>Security checks skipped tracked Codex configuration and repository tools could trust filesystem or Git hooks</td><td><span class="status-word">Hardened</span> Tracked `.codex/` content is scanned, symlink paths are rejected or inspected as link text, Git status disables fsmonitor, archive roots and outputs reject symlink escapes, and hook input is bounded. See <a href="../docs/security.md">security boundaries</a> and the <a href="../scripts/check-hardening-fixtures.sh">hardening fixtures</a>.</td><td>The local checks cover repository-tool boundaries; adopting projects still need application-specific security review and live client smoke tests.</td></tr>
                 <tr><td>Existing-project setup was only described as copying or merging</td><td><span class="status-word">Addressed</span> A bounded, read-only catch-up command and shared Codex/Claude/Cursor workflow now map instructions, harnesses, quality surfaces, hooks, and project docs before integration.</td><td>There is still no one-command overlay. Target files are read by the agent in a later step and selected changes remain reviewable.</td></tr>
+                <tr><td>Opening an integrated repository did not refresh local context automatically</td><td><span class="status-word">Added</span> Codex and Claude Code SessionStart plus local Cursor sessionStart call the same provider adapter; it prepares ignored context, injects a short read-first reminder, and fails open.</td><td>Provider hook trust is required. Cursor cloud agents may defer sessionStart, and task-specific history remains tied to the shared task-start instruction.</td></tr>
                 <tr><td>Project improvement had no recurring agent/model freshness signal</td><td><span class="status-word">Addressed</span> A 30-day dated-review signal is visible at task start and in the weekly GitHub summary; the shared workflow is available to all three providers.</td><td>The signal is passive and only runs a review when an interactive agent takes it up. It does not monitor every change live.</td></tr>
                 <tr><td>Framework releases and new coding agents were not tracked independently</td><td><span class="status-word">Addressed</span> A shared <code>/update-repo</code> skill compares official changes with checked-in adapters, writes dated reports, and has its own 30-day signal plus a bounded 90-day ecosystem discovery.</td><td>It reviews updates only when an agent acts on the reminder or the user runs it; it does not promise support for every framework or monitor vendors continuously.</td></tr>
                 <tr><td>Project-specific skill gaps and user feedback were not a required review step</td><td><span class="status-word">Added in this update</span> Full interactive reviews compare real project work with current skills, roles, and checks, and ask once for optional examples of agent misses.</td><td>The mechanism is newly specified and contract-tested; its usefulness on real user examples is not measured yet.</td></tr>
@@ -365,7 +370,8 @@ git pull --ff-only origin main
               <tbody>
                 <tr><td>Agent performance and token savings have no baseline</td><td>Structural checks show the workflow is wired and bounded. They do not show better task correctness, fewer retries, faster work, more useful memory, or fewer tokens.</td><td>Use a small matched task set with outcome, process, cleanliness, user rating, token, and time measures. Keep the evaluator simple; avoid a service until evidence warrants one.</td><td><span class="status-word status-watch">Open</span> Backlog candidate.</td></tr>
                 <tr><td>Existing-repo setup cost is not measured</td><td>Fixtures prove the catch-up inventory is bounded and non-mutating. No real non-empty adopting repo has been integrated in this review.</td><td>On an authorized test repo, track preserved files, conflicting surfaces, first verified change time, and owner review effort. Keep the target unmodified until integration is requested.</td><td><span class="status-word status-watch">Partial</span> Guided path exists; merge remains manual by design.</td></tr>
-                <tr><td>Live provider behavior is not fully tested</td><td>Files and command routes are checked, but shell gates do not launch every Codex, Claude Code, or Cursor version to confirm skill discovery, hooks, and linked-worktree behavior.</td><td>Maintain small version-stamped smoke checks for supported client installs and mark unknown combinations clearly.</td><td><span class="status-word status-watch">Open</span> Discovery depends on client/version.</td></tr>
+                <tr><td>Live provider behavior is not fully tested</td><td>Provider config presence, helper output formats, subdirectory-independent helper execution, and fail-open behavior are checked locally. No shell gate launches installed client versions.</td><td>Run version-stamped smoke checks for hook trust and delivery, skill discovery, and linked-worktree behavior when supported clients are available.</td><td><span class="status-word status-watch">Open</span> Runtime behavior still depends on client/version.</td></tr>
+                <tr><td>Task-specific orientation still depends on the agent following the shared contract</td><td>Session hooks run before the request arrives and therefore refresh generic context only; `AGENTS.md` instructs the agent to run `start --task` after the user request.</td><td>Measure adherence on real client sessions before adding more hooks or prompt parsing, which could increase setup and context cost.</td><td><span class="status-word status-watch">Known boundary</span> A small agent action remains after the user request.</td></tr>
                 <tr><td>Periodic review is a reminder, not an always-on service</td><td>Local users get a due signal at task start; scheduled GitHub Actions only publish suggestions through <code>GITHUB_STEP_SUMMARY</code>.</td><td>No extra scheduler is recommended without evidence. Run <code>./scripts/project suggest-upgrades</code> manually when no interactive start or GitHub schedule is available.</td><td><span class="status-word status-watch">Intentional</span> Avoids background agents, credentials, and setup.</td></tr>
                 <tr><td>Bundled Impeccable release trails the reviewed upstream release</td><td>The dated current-practice report found an upstream version gap, but local launcher/provider copies include project safety behavior.</td><td>Use the existing backlog proposal to compare upstream against all provider copies, verify tests, and keep a rollback path before updating.</td><td><span class="status-word status-watch">Deferred</span> See <a href="../docs/upgrades/proposals/impeccable-refresh.md">review proposal</a>.</td></tr>
               </tbody>

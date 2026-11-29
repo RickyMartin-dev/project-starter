@@ -2,6 +2,10 @@
 
 All notable changes to this starter are recorded here.
 
+## 2026-11-29
+
+- Added local provider session-start orientation for Codex, Claude Code, and Cursor, with one shared fail-open helper, provider-specific context output, task-aware fallback instructions, and additive existing-project guidance.
+
 ## 2026-11-28
 
 - Extended the shared project-logic review to identify project-specific agent capability gaps and ask for optional, recent user examples of underperformance; feedback must be diagnosed, sanitized, and verified before it becomes durable guidance.

@@ -8,6 +8,9 @@ Project Starter is a repository-local control plane for coding-agent work. It ha
 User task
    |
    v
+Provider session hook --> scripts/agent-session-start --> generic local context
+   |
+   v
 AGENTS.md and provider adapters
    |
    +--> prompts/ and docs/templates/ --> plans and reviewable work
@@ -52,6 +55,7 @@ AGENTS.md and provider adapters
 
 ## State and side effects
 
+- Codex, Claude Code, and local Cursor session hooks call `scripts/agent-session-start.sh` to refresh generic ignored context before the new request. The shared agent contract then calls `start --task` for bounded task-specific history; Cursor cloud startup falls back to repository instructions.
 - `start --task` refreshes ignored `.agent-state/` files, detects common stack signals, retrieves up to five sanitized matches from Git and selected canonical Markdown, runs a quick file/syntax/whitespace check, and configures `.githooks` only when there is no custom `core.hooksPath` or active native hook.
 - `catchup --target` is a read-only pre-adoption inventory. It lists tracked and non-ignored instruction, harness, manifest, and documentation paths plus Git/hook state; it does not read file contents or execute project code. Lists have explicit caps and report when a cap may have been reached.
 - `check` runs file, instruction-surface, shell-syntax, whitespace, security, archive, and contract checks. `release-check` also includes untracked-file whitespace.
