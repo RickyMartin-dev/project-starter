@@ -7,6 +7,8 @@ cd "$ROOT_DIR"
 artifact=.lavish/project-starter-operating-system.html
 walkthrough=.lavish/repo-walkthrough.html
 readiness=resources/agent-readiness-report.html
+readiness_theme_css=resources/agent-readiness-report-theme.css
+readiness_theme_js=resources/agent-readiness-report-theme.js
 failures=0
 if [[ ! -f "$artifact" ]]; then
   printf 'presentation check missing: %s\n' "$artifact" >&2
@@ -44,8 +46,12 @@ else
       failures=$((failures + 1))
     fi
   done
-  if ! grep -qF 'href="../.lavish/theme.css"' "$readiness" || ! grep -qF 'src="../.lavish/theme.js"' "$readiness"; then
-    printf 'readiness report must use the local Lavish theme assets.\n' >&2
+  if ! grep -qF 'href="./agent-readiness-report-theme.css"' "$readiness" || ! grep -qF 'src="./agent-readiness-report-theme.js"' "$readiness"; then
+    printf 'readiness report must load its local theme bundle.\n' >&2
+    failures=$((failures + 1))
+  fi
+  if [[ ! -f "$readiness_theme_css" || ! -f "$readiness_theme_js" ]] || ! cmp -s .lavish/theme.css "$readiness_theme_css" || ! cmp -s .lavish/theme.js "$readiness_theme_js"; then
+    printf 'readiness report theme assets must exist and match the shared Lavish theme.\n' >&2
     failures=$((failures + 1))
   fi
   for section in overview paths skills improvement readiness sources gaps; do

@@ -24,9 +24,11 @@ build/
 coverage/
 *.log
 
-# Local resources stay out of version control except for this reviewed readiness report.
+# The report and its theme bundle are versioned together because Lavish serves artifacts from one directory.
 /resources/*
 !/resources/agent-readiness-report.html
+!/resources/agent-readiness-report-theme.css
+!/resources/agent-readiness-report-theme.js
 
 # Impeccable engine binaries download per platform on first run; local design state stays local.
 .agents/skills/impeccable/scripts/bin/
