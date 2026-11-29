@@ -6,7 +6,7 @@
 
 ## Latest outcome
 
-Hardened project tooling, archive paths, secret scanning, and the readiness report. The final project and release gates passed, the sanitized snapshot was saved to the configured local archive, and commit `d244cd7` is pushed to `main`.
+Hardened project tooling, archive paths, secret scanning, and the readiness report. The final project and release gates passed, the sanitized snapshot was saved to the configured local archive, and the hardening and task-closeout commits are pushed to `main`.
 
 ## Resume path
 

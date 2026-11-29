@@ -39,7 +39,7 @@ Make repository commands safe around contributor-controlled Git configuration, s
 - [x] Catch-up JSON normalizes control characters and archive hook input has a fixed size bound.
 - [x] Archive-root checks preserve path components until symlinks are checked, normalize only macOS `/tmp` and `/var` aliases, and guard warning-marker deletion after success.
 - [x] All documented local checks pass.
-- [x] The final pushed branch is current at `d244cd7`.
+- [x] The final pushed branch is current.
 
 ## Verification
 

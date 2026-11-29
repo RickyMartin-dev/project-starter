@@ -31,4 +31,4 @@ Complete: full repository hardening and release readiness for the Project Starte
 
 ## Open work
 
-- No implementation work remains. Commit `d244cd7` is pushed to `main`; begin new projects with `./scripts/project start` or existing-project adoption with `./scripts/project catchup --target PATH` followed by `prompts/catchup.md`.
+- No implementation work remains. The hardening and task-closeout commits are pushed to `main`; begin new projects with `./scripts/project start` or existing-project adoption with `./scripts/project catchup --target PATH` followed by `prompts/catchup.md`.
