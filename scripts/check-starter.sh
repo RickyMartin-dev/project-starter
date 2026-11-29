@@ -24,6 +24,11 @@ required_files=(
   "docs/adopting-existing-repo.md"
   "prompts/catchup.md"
   "prompts/update-project-logic.md"
+  "prompts/update-repo.md"
+  ".agents/skills/update-repo/SKILL.md"
+  ".agents/skills/update-repo/evals/prompts.csv"
+  ".claude/skills/update-repo/SKILL.md"
+  ".claude/skills/update-repo/evals/prompts.csv"
   ".agents/skills/project-catchup/SKILL.md"
   ".agents/skills/project-catchup/agents/openai.yaml"
   ".claude/commands/catchup.md"
@@ -47,6 +52,7 @@ required_files=(
   "docs/research/backlog.md"
   "docs/research/2026-09-project-operating-system-research.md"
   "docs/research/2026-10-24-update-project-logic.md"
+  "docs/research/2026-11-28-update-repo.md"
   "docs/research/2026-09-luna-operating-system-ecosystems.md"
   "docs/research/2026-09-luna-operating-system-governance.md"
   "docs/research/2026-09-luna-operating-system-operations.md"
@@ -170,6 +176,7 @@ required_files=(
   ".claude/skills/update-project-logic/references/research-method.md"
   ".claude/skills/update-project-logic/evals/prompts.csv"
   "scripts/check-project-logic-skill.sh"
+  "scripts/check-update-repo.sh"
   "scripts/check-catchup.sh"
 )
 
@@ -214,7 +221,7 @@ fi
 # Credential scanning lives in scripts/check-secrets.sh, which honors the reviewed .agentic/secret-scan-ignore allowlist.
 
 if [[ "$quick" != true ]]; then
-  for security_check in check-secrets.sh check-workflows.sh check-instruction-surfaces.sh check-manifest.sh check-hardening-fixtures.sh check-learning.sh check-memory.sh check-research.sh check-upgrades.sh check-specialists.sh check-presentation.sh check-design.sh check-automation.sh check-snapshot-archive.sh check-project-logic-skill.sh check-catchup.sh; do
+  for security_check in check-secrets.sh check-workflows.sh check-instruction-surfaces.sh check-manifest.sh check-hardening-fixtures.sh check-learning.sh check-memory.sh check-research.sh check-upgrades.sh check-specialists.sh check-presentation.sh check-design.sh check-automation.sh check-snapshot-archive.sh check-project-logic-skill.sh check-update-repo.sh check-catchup.sh; do
     if ! bash "$ROOT_DIR/scripts/$security_check"; then
       failures=$((failures + 1))
     fi

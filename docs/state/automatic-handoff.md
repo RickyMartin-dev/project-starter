@@ -1,12 +1,12 @@
 # Automatic handoff
 
-- Updated: 2026-11-28 16:00 EST
-- Snapshot: `docs/compactions/2026-11-28-160010-automatic-session.md`
+- Updated: 2026-11-28 18:58 EST
+- Snapshot: `docs/compactions/2026-11-28-185844-automatic-session.md`
 - Mode: machine-generated, repository-local
 
 ## Latest outcome
 
-Verified and pushed the pre-Hermes upgrade path to origin/main
+Added a low-token update-repo framework compatibility skill, independent freshness signal, dynamic provider discovery, source report, and onboarding docs
 
 ## Resume path
 

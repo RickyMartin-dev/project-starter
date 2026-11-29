@@ -1,6 +1,6 @@
 ---
 name: update-project-logic
-description: Review project guidance, agent tools, and current AI practice when a freshness review is requested or due.
+description: Review project-specific agent capability gaps, user feedback, tools, and current AI practice when a freshness review is requested or due.
 ---
 
 # Update project logic

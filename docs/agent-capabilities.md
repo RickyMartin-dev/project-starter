@@ -7,18 +7,29 @@ This inventory describes files present in a fresh repository checkout. Invocatio
 | Capability | Codex | Claude Code | Cursor | What it does |
 | --- | --- | --- | --- | --- |
 | Project catch-up | `.agents/skills/project-catchup/` → `$project-catchup` | `.claude/commands/catchup.md` → `/catchup` | `.cursor/commands/catchup.md` → `/catchup` | Reads a bounded inventory, maps an unfamiliar repo and its harnesses, and prepares safe integration steps from `prompts/catchup.md`. |
-| Project logic refresh | `.agents/skills/update-project-logic/` → `$update-project-logic` | `.claude/skills/update-project-logic/` → `/update-project-logic` | `.agents/skills/update-project-logic/` → `/update-project-logic` | Cursor discovers Agent Skills from `.agents/skills/`; all providers route to one workflow that reviews verified learning, current provider/model practice, and self-improvement opportunities. |
+| Framework compatibility | `.agents/skills/update-repo/` → `$update-repo` | `.claude/skills/update-repo/` → `/update-repo` | `.agents/skills/update-repo/` → `/update-repo` | Compares official framework changes with actual repo adapters, discovers new candidates periodically, and writes a dated compatibility report. |
+| Project logic refresh | `.agents/skills/update-project-logic/` → `$update-project-logic` | `.claude/skills/update-project-logic/` → `/update-project-logic` | `.agents/skills/update-project-logic/` → `/update-project-logic` | Cursor discovers Agent Skills from `.agents/skills/`; all providers route to one workflow that checks project-specific skill/role/verification gaps, reviews optional user examples of agent misses, and compares verified learning with current provider/model practice. |
 | Impeccable | `.agents/skills/impeccable/` → `$impeccable` | `.claude/skills/impeccable/` → `/impeccable` | `.cursor/skills/impeccable/` → `/impeccable` | UI/design direction, audits, polish, accessibility, responsive design, and optional edit hooks. |
 
 The Impeccable skill is bundled in all three provider directories. Its detector binary is downloaded on first use and is gitignored; core Project Starter commands do not need that binary. Claude and Cursor settings configure the design hook, so review the provider-specific hook settings before adopting them in a repository with custom settings.
 
 ## Shared workflow commands
 
-Claude Code and Cursor ship command adapters for:
+Claude Code and Cursor expose shared command files and provider-native skills for:
 
-`/autopilot` · `/catchup` · `/compact` · `/learn` · `/plan` · `/present` · `/promote` · `/research` · `/review` · `/specialist` · `/update-project-logic` · `/upgrade` · `/verify`
+`/autopilot` · `/catchup` · `/compact` · `/learn` · `/plan` · `/present` · `/promote` · `/research` · `/review` · `/specialist` · `/update-project-logic` · `/update-repo` · `/upgrade` · `/verify`
 
-Each adapter points to the shared prompt under `prompts/`. Project logic refresh runs after a meaningful harness change or repeated failure and when its 30-day signal is due. Codex can invoke `$project-catchup` or run `./scripts/project catchup`; other agents can follow `AGENTS.md` and the shared workflows without installing a plugin.
+Each adapter points to the shared prompt under `prompts/`. Separate 30-day reminders track project-learning refreshes and framework compatibility. A compatibility review checks known framework releases monthly and performs one broad ecosystem discovery at least every 90 days when run. Codex can invoke `$project-catchup` or run `./scripts/project catchup`; other agents can follow `AGENTS.md` and the shared workflows without installing a plugin.
+
+## Framework compatibility refresh
+
+Use the shared workflow when framework changes are requested or the independent 30-day signal is due:
+
+- Claude Code: `/update-repo`
+- Codex: `$update-repo`
+- Cursor: `/update-repo`
+
+The workflow inventories checked-in adapter surfaces and observed local clients, compares relevant official docs/changelogs, and discovers additional coding-agent frameworks at most every 90 days. It is not a universal compatibility guarantee: a new client is supported only after its official discovery route and repository checks are confirmed. Reports are stored as `docs/research/YYYY-MM-DD-update-repo.md`. Global tools, user settings, services, credentials, and permissions are never changed by the review.
 
 ## Role cards and visual tools
 

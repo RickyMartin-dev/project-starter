@@ -66,9 +66,13 @@ npx impeccable update   # refresh skills and hooks for all providers
 # Combined project-guidance and current-practice review
 # Claude Code: /update-project-logic
 # Codex:       $update-project-logic
+
+# Coding-agent framework compatibility review
+# Claude Code / Cursor: /update-repo
+# Codex:                $update-repo
 ```
 
-The current-practice workflow receives a deterministic reminder when its latest dated report is more than 30 days old. Task start and the weekly upgrade summary surface the reminder without starting an agent or changing project files.
+The project-logic and framework-compatibility workflows each receive a deterministic reminder when their latest dated report is more than 30 days old. Task start and the weekly upgrade summary surface reminders without starting an agent or changing project files. Framework reviews perform broader ecosystem discovery at most once per 90 days when invoked.
 
 ## Project-specific tooling
 

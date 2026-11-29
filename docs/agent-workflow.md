@@ -60,7 +60,9 @@ Use `./scripts/project research <slug> "<question>"` for a dated comparison of c
 
 ## Project logic refresh
 
-For a combined freshness pass, use `/update-project-logic` in Claude Code or `$update-project-logic` in Codex. It checks verified project learning, relevant skills/docs/hooks, concrete improvement and security evidence, and current official AI-development practice. It refreshes low-risk project guidance and reports prioritized follow-up work; it does not silently change application behavior or global agent settings.
+For a combined freshness pass, use `/update-project-logic` in Claude Code or `$update-project-logic` in Codex; Cursor discovers the same skill. It checks verified project learning, relevant skills/docs/hooks, concrete improvement and security evidence, and current official AI-development practice. It compares project-specific work with the agent's available skills, role cards, and verification rules; during a full interactive review it also asks once for optional examples where recent agent work missed expectations. Diagnose feedback before deciding whether to change guidance, add a narrow eval, or keep open friction. It refreshes low-risk project guidance and reports prioritized follow-up work; it does not silently change application behavior or global agent settings.
+
+Use `/update-repo` in Claude Code or Cursor, or `$update-repo` in Codex, for a focused review of coding-agent framework compatibility. It discovers configured and emerging frameworks, checks official changes against the files this repo actually ships, and records adoption decisions in a dated research report. Its 30-day reminder is tracked separately from the project-logic and feedback reminder; a broad ecosystem scan is performed at most every 90 days when the workflow runs. Neither reminder performs network/model work on its own.
 
 ## 9. Route specialist work
 

@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-11-09T00:17:23.998Z",
         "reason": "Claude (agent) triage: same theme.css false positive as other .lavish pages"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "resources/agent-readiness-report.html"
+        ],
+        "createdAt": "2026-11-28T23:17:26.432Z",
+        "reason": "Agent: the full-page .lv-page background is intentionally edge-to-edge, and flagged table text is inset by 14–22px in .lavish/theme.css cells."
       }
     ]
   }

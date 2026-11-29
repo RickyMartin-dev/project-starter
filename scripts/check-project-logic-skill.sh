@@ -34,7 +34,7 @@ if (( failures == 0 )); then
     printf 'Codex and Claude project logic eval prompts have drifted.\n' >&2
     failures=$((failures + 1))
   fi
-  if ! grep -q '^name: update-project-logic$' "$codex_skill" || ! grep -q '^description: Review project guidance, agent tools, and current AI practice' "$codex_skill"; then
+  if ! grep -q '^name: update-project-logic$' "$codex_skill" || ! grep -q '^description: Review project-specific agent capability gaps, user feedback, tools, and current AI practice' "$codex_skill"; then
     printf 'project logic skill frontmatter is missing its expected name or description.\n' >&2
     failures=$((failures + 1))
   fi
@@ -58,12 +58,18 @@ if (( failures == 0 )); then
     printf 'project logic skill must document Cursor discovery through the shared Agent Skills directory.\n' >&2
     failures=$((failures + 1))
   fi
+  for concept in 'Find project-specific agent capability gaps' 'ask once:' 'unattended GitHub suggestion workflow' 'Never persist verbatim chat'; do
+    if ! grep -qiF "$concept" "$shared_prompt"; then
+      printf 'shared project-logic workflow is missing capability/feedback contract: %s\n' "$concept" >&2
+      failures=$((failures + 1))
+    fi
+  done
   if grep -nE '<(fill|replace|insert)[^>]*>' "$codex_skill" "$shared_prompt" "$codex_reference" >/dev/null 2>&1; then
     printf 'project logic skill contains an unfinished scaffold placeholder.\n' >&2
     failures=$((failures + 1))
   fi
   eval_rows="$(wc -l < "$codex_evals" | tr -d ' ')"
-  if (( eval_rows < 5 )) || ! grep -q '^case_id,should_trigger,prompt,expected_behavior$' "$codex_evals"; then
+  if (( eval_rows < 9 )) || ! grep -q '^case_id,should_trigger,prompt,expected_behavior$' "$codex_evals"; then
     printf 'project logic skill eval set must contain a header and positive/negative cases.\n' >&2
     failures=$((failures + 1))
   fi
@@ -73,6 +79,16 @@ if (( failures == 0 )); then
   fi
   if ! grep -q '^starter_self_improvement,true,' "$codex_evals" || ! grep -q '^model_release_question,false,' "$codex_evals"; then
     printf 'project logic skill eval set must cover starter self-improvement and a bounded model-question negative case.\n' >&2
+    failures=$((failures + 1))
+  fi
+  for case_id in project_capability_gap recent_performance_feedback no_feedback_example; do
+    if ! grep -q "^${case_id},true," "$codex_evals"; then
+      printf 'project logic eval set is missing positive case: %s\n' "$case_id" >&2
+      failures=$((failures + 1))
+    fi
+  done
+  if ! grep -q '^routine_product_task,false,' "$codex_evals"; then
+    printf 'project logic eval set is missing the routine-task/no-periodic-question negative case.\n' >&2
     failures=$((failures + 1))
   fi
 fi

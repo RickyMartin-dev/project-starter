@@ -15,6 +15,7 @@ This directory is the navigational layer for the repository's durable project kn
 | Recall related project history | `./scripts/project recall "<query>"` | task-specific matches in `.agent-state/session-context.md` |
 | Compare outside ideas | `docs/research/README.md` | latest research report |
 | Refresh project logic and current AI practice | `/update-project-logic` in Claude Code or Cursor; `$update-project-logic` in Codex | matching provider-native or shared repo skill |
+| Refresh coding-agent framework compatibility | `/update-repo` in Claude Code or Cursor; `$update-repo` in Codex | matching provider-native or shared repo skill |
 | Choose next improvement | `docs/upgrades/backlog.md` | `./scripts/project suggest-upgrades` |
 | Delegate specialist work | `agents/README.md` | matching role card |
 

@@ -38,7 +38,7 @@ if [[ ! -f "$readiness" ]]; then
   printf 'presentation check missing: %s\n' "$readiness" >&2
   failures=$((failures + 1))
 else
-  for phrase in 'Project Starter · Readiness review' 'id="gaps"' 'update-project-logic' 'GITHUB_STEP_SUMMARY' 'No service or model training' 'agent-ecosystem-gaps.md'; do
+  for phrase in 'Project Starter · Readiness review' 'id="gaps"' 'update-project-logic' 'GITHUB_STEP_SUMMARY' 'No service or model training' 'agent-ecosystem-gaps.md' 'project-catchup' 'pre-Hermes ancestor' 'No agent-quality improvement is claimed'; do
     if ! grep -qF "$phrase" "$readiness"; then
       printf 'readiness report missing concept: %s\n' "$phrase" >&2
       failures=$((failures + 1))
@@ -46,6 +46,16 @@ else
   done
   if ! grep -qF 'href="../.lavish/theme.css"' "$readiness" || ! grep -qF 'src="../.lavish/theme.js"' "$readiness"; then
     printf 'readiness report must use the local Lavish theme assets.\n' >&2
+    failures=$((failures + 1))
+  fi
+  for section in overview paths skills improvement readiness sources gaps; do
+    if ! grep -qF "href=\"#$section\"" "$readiness" || ! grep -qF "id=\"$section\"" "$readiness"; then
+      printf 'readiness report section navigation is missing target: %s\n' "$section" >&2
+      failures=$((failures + 1))
+    fi
+  done
+  if grep -qF 'data-lavish-action' "$readiness"; then
+    printf 'readiness report navigation must use ordinary section links, not annotation actions.\n' >&2
     failures=$((failures + 1))
   fi
   if grep -qE '<script[^>]+https?://' "$readiness"; then

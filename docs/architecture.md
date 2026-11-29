@@ -45,7 +45,8 @@ AGENTS.md and provider adapters
 | Catch-up workflow | `prompts/catchup.md`, `project catchup`, provider adapters | Maps a target repo and its current harness before proposing selective integration; inventory is read-only and bounded. |
 | Project memory | `docs/state/`, plans, decisions, experiments, research, compactions, Git history | Reviewable Markdown and commit subjects; bounded lexical retrieval, no hidden retrieval service. |
 | Improvement and delegation | `docs/upgrades/`, `agents/` | Evidence-backed proposals and bounded role cards; neither grants permission to execute. |
-| Self-review | `prompts/update-project-logic.md`, `*-update-project-logic.md` reports | One shared provider workflow periodically checks relevant model/tool versions and current practice; reminders never run an agent or change files. |
+| Project-logic review | `prompts/update-project-logic.md`, `*-update-project-logic.md` reports | One shared provider workflow compares actual project work with skills, roles, and checks; asks for optional user examples during interactive reviews; and checks relevant model/tool practice. Its reminder never runs an agent or changes files. |
+| Framework compatibility | `prompts/update-repo.md`, `*-update-repo.md` reports | One shared provider workflow compares current official coding-agent framework changes with actual repo adapters, discovers emerging frameworks periodically, and records compatibility decisions. Its independent reminder never browses, runs an agent, or changes files. |
 | Machine-readable contract | `.agentic/manifest.json` | Lists the canonical instruction source, workflows, paths, and hardening checks. |
 | Hosted automation | `.github/workflows/`, `.githooks/` | Read-only CI checks, scheduled suggestion output, and local commit/push gates. |
 

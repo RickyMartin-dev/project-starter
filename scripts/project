@@ -208,6 +208,31 @@ add_signal() {
   SIG_EVIDENCE+=("$3")
 }
 
+review_freshness_signal() {
+  local report_suffix="$1" signal_kind="$2" label="$3"
+  local newest=0 newest_file='' file report_date report_days age
+  for file in "$ROOT_DIR"/docs/research/*"$report_suffix"; do
+    [[ -f "$file" ]] || continue
+    report_date="$(basename "$file" "$report_suffix")"
+    [[ "$report_date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || continue
+    valid_ymd "$report_date" || continue
+    report_days="$(days_from_ymd "${report_date:0:4}" "${report_date:5:2}" "${report_date:8:2}")"
+    # Ignore future-dated reports so a typo cannot suppress a due reminder.
+    (( report_days <= today )) || continue
+    if (( report_days > newest )); then
+      newest="$report_days"
+      newest_file="$file"
+    fi
+  done
+  if [[ -n "$newest_file" ]]; then
+    age=$(( today - newest ))
+    if (( age > 30 )); then
+      report_date="$(basename "$newest_file" "$report_suffix")"
+      add_signal "$signal_kind" "$label" "last checked $report_date; $age days old; 30-day cadence"
+    fi
+  fi
+}
+
 collect_signals() {
   SIG_KIND=()
   SIG_DETAIL=()
@@ -278,28 +303,15 @@ collect_signals() {
     add_signal stale-research "refresh research" "newest note $newest_date, $(( today - newest )) days old"
   fi
 
-  # Review this project's changing agent/model/tool assumptions at a modest cadence.
-  local newest_practice=0 newest_practice_file='' practice_date practice_days practice_age
-  for file in "$ROOT_DIR"/docs/research/*-update-project-logic.md; do
-    [[ -f "$file" ]] || continue
-    practice_date="$(basename "$file" -update-project-logic.md)"
-    [[ "$practice_date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || continue
-    valid_ymd "$practice_date" || continue
-    practice_days="$(days_from_ymd "${practice_date:0:4}" "${practice_date:5:2}" "${practice_date:8:2}")"
-    # Ignore future-dated reports so a typo cannot mask a review that is due.
-    (( practice_days <= today )) || continue
-    if (( practice_days > newest_practice )); then
-      newest_practice="$practice_days"
-      newest_practice_file="$file"
-    fi
-  done
-  if [[ -n "$newest_practice_file" ]]; then
-    practice_age=$(( today - newest_practice ))
-    if (( practice_age > 30 )); then
-      practice_date="$(basename "$newest_practice_file" -update-project-logic.md)"
-      add_signal current-practice-review "refresh current agent/model practice" "last checked $practice_date; $practice_age days old; 30-day cadence"
-    fi
-  fi
+  # Keep the two reviews independent: one report must not mask the other.
+  review_freshness_signal \
+    '-update-project-logic.md' \
+    current-practice-review \
+    'refresh project logic and current AI practice'
+  review_freshness_signal \
+    '-update-repo.md' \
+    framework-compatibility-review \
+    'review coding-agent framework compatibility'
 }
 
 suggestion_lines() {

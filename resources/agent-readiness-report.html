@@ -3,213 +3,382 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A repo-wide readiness review of Project Starter as a low-friction, repository-local learning system for coding agents.">
-  <title>Project Starter · Agent readiness review</title>
+  <meta name="description" content="Current, source-linked guide to Project Starter's coding-agent workflows, onboarding, self-improvement loop, and remaining readiness gaps.">
+  <meta name="color-scheme" content="light dark">
+  <title>Project Starter · Readiness review</title>
   <link rel="stylesheet" href="../.lavish/theme.css">
   <style>
-    :where(.lv-cols, .lv-grid, .lv-panel, .lv-table-wrap) > * { min-width: 0; }
-    .lv-links { flex-wrap: wrap; }
-    .lv-brand { max-width: 24rem; }
-    .lv-callout { margin-top: 30px; }
-    .lv-label { color: var(--text-2); font-size: 13px; }
-    .lv-command { display: block; margin: 12px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--fill); overflow-wrap: anywhere; }
-    .lv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 36px; }
-    .lv-grid > * { min-width: 0; }
-    .lv-table-wrap { padding: 12px; }
-    .lv-list { margin: 0; padding-left: 1.2em; }
-    .lv-list li + li { margin-top: 10px; }
-    .lv-source-list { display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
-    .lv-source-list li { padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
-    .lv-source-list span { color: var(--text-2); }
-    .lv-status { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 7px 12px; border-radius: 999px; background: var(--blue-tint); color: var(--blue); font-size: 13px; font-weight: 600; }
-    .lv-status::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
-    .lv-gap-list { display: grid; gap: 24px; counter-reset: gap; }
-    .lv-gap { padding: 22px 0 0; border-top: 1px solid var(--line); counter-increment: gap; }
-    .lv-gap h3::before { content: "0" counter(gap) "  "; color: var(--blue); font: 500 13px/1 var(--mono); }
-    .lv-gap p { margin: 0; max-width: 72ch; color: var(--text-2); }
-    .lv-gap .lv-label { margin-top: 10px; }
-    .lv-source { font-size: 13px; }
-    @container lv (max-width: 680px) { .lv-grid { grid-template-columns: minmax(0, 1fr); } }
-    @media print {
-      .lv-nav { position: static; backdrop-filter: none; }
-      .lv-theme { display: none; }
-      .lv-section { break-inside: avoid; }
-      a { color: inherit; text-decoration: underline; }
+    .skip-link { position: absolute; z-index: 20; top: 8px; left: 8px; padding: 10px 14px; transform: translateY(-160%); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 2px 12px var(--shadow); }
+    .skip-link:focus { transform: translateY(0); }
+    .report-nav .lv-nav-inner { min-height: 60px; gap: 18px; }
+    .report-nav .lv-links { display: flex; min-width: 0; flex-wrap: wrap; justify-content: center; gap: 8px clamp(12px, 2cqi, 22px); }
+    .report-nav .lv-links a { padding: 7px 2px; white-space: nowrap; }
+    .report-nav .lv-theme { margin-left: auto; }
+    .report-section[id] { scroll-margin-top: 90px; }
+    .report-hero { padding-block: clamp(56px, 9cqi, 100px) clamp(40px, 6cqi, 70px); }
+    .report-hero .lv-title { max-width: 13ch; }
+    .report-hero .lv-lede { max-width: 66ch; }
+    .report-meta { margin: 20px 0 0; color: var(--text-2); font-size: 14px; }
+    .report-callout { margin-top: 34px; max-width: 78ch; }
+    .report-section { padding-block: clamp(52px, 7cqi, 78px); }
+    .report-section .lv-intro { max-width: 70ch; }
+    .report-cols { --cols: 3; }
+    .report-cols h3 { margin-bottom: 8px; }
+    .report-cols p { margin: 0; color: var(--text-2); }
+    .report-cols a { font-size: 14px; }
+    .flow-figure { margin: 28px 0 0; padding: 20px 16px 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: inset 0 1px 0 var(--highlight), 0 10px 30px -24px var(--shadow); }
+    .flow-figure .lv-diagram { width: 100%; }
+    .flow-caption { margin: 12px 4px 0; color: var(--text-2); font-size: 13px; }
+    .flow-alt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    .report-steps { margin-top: 26px; }
+    .report-steps h3 { margin-bottom: 6px; }
+    .report-steps p { margin: 0; color: var(--text-2); }
+    .code-block { overflow-x: auto; margin: 20px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--fill); color: var(--text); font: 14px/1.65 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .inline-path { font-family: var(--mono); font-size: 0.88em; }
+    .table-intro { margin: 30px 0 12px; color: var(--text-2); font-size: 14px; }
+    .lv-table { min-width: 760px; }
+    .report-table td:first-child { min-width: 150px; }
+    .report-table td code { white-space: normal; }
+    .status-word { display: inline-block; margin: 0 8px 6px 0; padding: 4px 9px; border-radius: 999px; background: var(--blue-tint); color: var(--blue); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .status-watch { background: var(--fill); color: var(--text-2); }
+    .review-note { max-width: 78ch; margin-top: 24px; }
+    .source-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 32px; margin: 30px 0 0; padding: 0; list-style: none; }
+    .source-list li { min-width: 0; padding: 14px 0 0; border-top: 1px solid var(--line); color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+    .source-list a { color: var(--text); font-weight: 500; }
+    .gap-group { margin-top: 42px; }
+    .gap-group h3 { margin-bottom: 10px; }
+    .gap-summary { max-width: 76ch; color: var(--text-2); }
+    .risk-table { margin-top: 26px; }
+    .risk-table .lv-table { min-width: 820px; }
+    .risk-table td:first-child { min-width: 190px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
+    .footer-links a { white-space: nowrap; }
+    @media (max-width: 860px) {
+      .report-nav .lv-nav-inner { gap: 10px; flex-wrap: wrap; padding-block: 9px; }
+      .report-nav .lv-links { flex: 1 1 100%; min-width: 0; order: 3; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding: 4px 2px 7px; scrollbar-width: none; }
+      .report-nav .lv-links::-webkit-scrollbar { display: none; }
+      .report-nav .lv-theme { margin-left: auto; }
+      .report-cols { --cols: 1; }
+      .report-cols > * { padding: 18px 0; }
+      .report-cols > * + * { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+      .report-cols > :last-child { padding-right: 0; }
+      .flow-figure { display: none; }
+      .flow-alt { position: static; width: auto; height: auto; margin: 20px 0 0; padding-left: 24px; overflow: visible; clip: auto; white-space: normal; }
+      .flow-alt li { padding: 7px 0; }
+      .flow-alt strong { color: var(--text); }
+    }
+    @media (max-width: 600px) {
+      .lv-wrap { width: min(100% - 32px, 1080px); }
+      .report-nav .lv-nav-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+      .report-nav .lv-brand { max-width: 190px; }
+      .report-nav .lv-theme > * { padding: 6px 8px; }
+      .source-list { grid-template-columns: minmax(0, 1fr); }
+      .code-block { font-size: 12px; padding: 16px; }
+      .flow-alt { margin-left: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
-<body class="lv-page">
-  <header class="lv-nav">
-    <div class="lv-wrap lv-nav-inner">
-      <span class="lv-brand">Project Starter · Readiness review</span>
-      <nav class="lv-links" aria-label="Report sections">
-        <a href="#purpose" data-lavish-action>Purpose</a>
-        <a href="#workflow" data-lavish-action>Workflow</a>
-        <a href="#capabilities" data-lavish-action>Skills</a>
-        <a href="#readiness" data-lavish-action>Readiness</a>
-        <a href="#gaps" data-lavish-action>Gaps</a>
-      </nav>
-      <div class="lv-theme" role="group" aria-label="Appearance">
-        <button type="button" data-lavish-action data-theme-choice="auto">Auto</button>
-        <button type="button" data-lavish-action data-theme-choice="light">Light</button>
-        <button type="button" data-lavish-action data-theme-choice="dark">Dark</button>
+<body>
+  <a class="skip-link" href="#main">Skip to report</a>
+  <div class="lv-page">
+    <nav class="lv-nav report-nav" aria-label="Report sections">
+      <div class="lv-wrap lv-nav-inner">
+        <a class="lv-brand" href="#top" aria-label="Project Starter readiness report home">Project Starter</a>
+        <div class="lv-links">
+          <a href="#overview">Overview</a>
+          <a href="#paths">Get started</a>
+          <a href="#skills">Skills</a>
+          <a href="#improvement">Improve</a>
+          <a href="#readiness">Readiness</a>
+          <a href="#sources">Sources</a>
+          <a href="#gaps">Gaps</a>
+        </div>
+        <div class="lv-theme" role="group" aria-label="Appearance">
+          <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
       </div>
-    </div>
-  </header>
+    </nav>
 
-  <main class="lv-wrap">
-    <section class="lv-hero lv-hero-solo" id="purpose" aria-labelledby="hero-title">
-      <div>
-        <p class="lv-status">Ready for deliberate use · not yet one-click adoption</p>
-        <h1 class="lv-title" id="hero-title">A local memory and workflow layer for coding agents.</h1>
-        <p class="lv-lede">Project Starter gives coding agents a shared project contract, bounded access to prior work, repeatable checks, and a reviewed path for turning recurring experience into better project guidance.</p>
-        <p class="lv-meta">Repo-wide source review · independent cold read · official ecosystem research · 2026-11-28</p>
-        <ul class="lv-chips" aria-label="Key characteristics">
-          <li>Markdown + Bash + Git</li>
-          <li>No service or model training</li>
-          <li>Memory stays reviewable</li>
-        </ul>
-        <div class="lv-note lv-callout"><strong>Verdict:</strong> The project delivers a careful, useful continuity and governance system. It does not make the underlying model learn or guarantee better work. Existing-repo setup and proof of improvement are the largest remaining gaps.</div>
-      </div>
-    </section>
+    <main class="lv-wrap" id="main">
+      <header class="lv-hero lv-hero-solo report-hero" id="top" aria-labelledby="hero-title">
+        <div>
+          <h1 class="lv-title" id="hero-title">Project Starter · Readiness review</h1>
+          <p class="lv-lede">A low-setup, repository-local workbench that helps coding agents understand a project, do verifiable work, retain useful context, and improve their project-specific guidance over time.</p>
+          <p class="report-meta">Repository source review · current main baseline a74d15f plus this task's changes · 2026-11-28</p>
+          <ul class="lv-chips" aria-label="Project characteristics">
+            <li>Bash + Git</li>
+            <li>Local, reviewable memory</li>
+            <li>Human-reviewed improvement</li>
+            <li>No service or model training</li>
+          </ul>
+          <p class="lv-note report-callout"><strong>Readout:</strong> Recent changes close the missing existing-project catch-up path, add a 30-day self-review signal, and verify that older same-history checkouts work without Hermes. This update adds a project-aware skill-gap review and an optional user feedback check-in. These workflows improve the context and process around a model; they do not change the model or prove better task outcomes yet.</p>
+        </div>
+      </header>
 
-    <section class="lv-section" aria-labelledby="map-heading">
-      <h2 class="lv-h2" id="map-heading">How the pieces connect</h2>
-      <p class="lv-intro">The agent reads one shared contract, uses a small command layer, then leaves evidence in files that a person or the next agent can inspect.</p>
-      <figure class="lv-panel lv-figure">
-        <svg class="lv-diagram" viewBox="0 0 960 380" role="img" aria-labelledby="system-title system-desc">
-          <title id="system-title">Project Starter operating flow</title>
-          <desc id="system-desc">A user request and shared agent instructions lead to scripts/project. The command prepares local context and checks; the work produces reviewed project records and evidence-backed improvement proposals.</desc>
-          <defs>
-            <marker id="readiness-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="d-head" d="M2 1.5 L8 5 L2 8.5"/></marker>
-          </defs>
-          <g marker-end="url(#readiness-head)">
-            <path class="d-edge" d="M480 90 V126"/><path class="d-edge" d="M480 200 V236"/>
-            <path class="d-edge" d="M480 306 C480 330 200 318 200 338"/><path class="d-edge" d="M480 306 C480 330 480 318 480 338"/><path class="d-edge" d="M480 306 C480 330 760 318 760 338"/>
-          </g>
-          <g class="d-node">
-            <rect x="300" y="24" width="360" height="64" rx="14"/>
-            <rect x="300" y="130" width="360" height="64" rx="14"/>
-            <rect x="290" y="240" width="380" height="68" rx="16"/>
-            <rect x="42" y="340" width="316" height="32" rx="12"/>
-            <rect x="322" y="340" width="316" height="32" rx="12"/>
-            <rect x="602" y="340" width="316" height="32" rx="12"/>
-          </g>
-          <g text-anchor="middle">
-            <text class="d-label" x="480" y="52">User request + shared contract</text><text class="d-sub" x="480" y="72">AGENTS.md · thin provider adapters</text>
-            <text class="d-label" x="480" y="158">scripts/project</text><text class="d-sub" x="480" y="178">start · plan · check · finish · recall</text>
-            <text class="d-label" x="480" y="272">Build and verify</text><text class="d-sub" x="480" y="292">The agent runs product checks; gates inspect this starter</text>
-            <text class="d-label" x="200" y="361">Project memory</text><text class="d-label" x="480" y="361">Verification evidence</text><text class="d-label" x="760" y="361">Reviewed proposals</text>
-          </g>
-        </svg>
-      </figure>
-      <div class="lv-cols" style="--cols: 3">
-        <div><h3>Memory</h3><p>Plans, handoffs, lessons, and snapshots live as normal Markdown under <code>docs/</code>. Recall returns a small, sanitized set of lexical matches.</p></div>
-        <div><h3>Verification</h3><p>Shell checks, Git hooks, and read-only GitHub workflows protect the starter's own contract. An adopting app supplies its own test, build, and deploy checks.</p></div>
-        <div><h3>Improvement</h3><p>Friction and research can suggest narrow changes. A person reviews shared policy, permissions, and automation changes before promotion.</p></div>
-      </div>
-    </section>
+      <section class="lv-section report-section" id="overview" aria-labelledby="overview-title">
+        <h2 class="lv-h2" id="overview-title">What the repository provides</h2>
+        <p class="lv-intro">Project Starter is a control layer for coding-agent work, not a product framework. Its shared instructions, shell commands, reviewable records, and quality gates live in the repository. There is no application server or hidden coordinator. See the <a href="../docs/project-brief.md">project brief</a> and <a href="../docs/architecture.md">architecture map</a>.</p>
 
-    <section class="lv-section" id="workflow" aria-labelledby="workflow-heading">
-      <h2 class="lv-h2" id="workflow-heading">Use it with low overhead</h2>
-      <p class="lv-intro">For a fresh starter checkout, the routine path is a few shell commands. `start` writes ignored local state; durable project records are created only as work warrants them.</p>
-      <div class="lv-panel">
-        <code class="lv-command">git clone https://github.com/RickyMartin-dev/project-starter.git my-project<br>cd my-project<br>./scripts/project start --task "Describe the first task"</code>
-        <ol class="lv-steps">
-          <li><div><h3>Orient</h3><p>Read <code>AGENTS.md</code>, then `.agent-state/session-context.md`. The latter contains up to five history matches; treat them as evidence and confirm current facts.</p></div></li>
-          <li><div><h3>Tailor once</h3><p>Replace the starter's project brief, command list, and architecture map with the product's truth. <code>start</code> detects common stack signals; it does not write those docs for you.</p></div></li>
-          <li><div><h3>Do only the needed process</h3><p>Plan larger work with <code>./scripts/project plan</code>. Keep trivial changes direct. Use targeted prompts and skills only when their workflow matches.</p></div></li>
-          <li><div><h3>Verify the product and the layer</h3><p>Run the adopting app's documented checks, then <code>./scripts/project check</code>. Run <code>./scripts/project release-check</code> before pushing.</p></div></li>
-          <li><div><h3>Preserve learning</h3><p>Finish meaningful work with <code>./scripts/project finish --summary "..."</code>. It records a local snapshot and handoff; an optional archive needs an explicit local path.</p></div></li>
+        <figure class="flow-figure" aria-labelledby="system-flow-caption">
+          <svg class="lv-diagram" viewBox="0 0 1360 170" role="img" aria-labelledby="system-flow-title system-flow-desc">
+            <title id="system-flow-title">Project Starter's agent work cycle</title>
+            <desc id="system-flow-desc">Understand the repository, orient and plan, build and verify, finish and preserve evidence, then review project-specific agent capabilities.</desc>
+            <defs>
+              <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="d-head" d="M2 1.5 L8 5 L2 8.5"/></marker>
+            </defs>
+            <path class="d-edge" d="M232 82 H262" marker-end="url(#flow-arrow)" id="flow-edge-1"><title>Repository understanding leads into a task plan</title></path>
+            <path class="d-edge" d="M500 82 H530" marker-end="url(#flow-arrow)" id="flow-edge-2"><title>The task plan leads into implementation and verification</title></path>
+            <path class="d-edge" d="M768 82 H798" marker-end="url(#flow-arrow)" id="flow-edge-3"><title>Verified work is captured as durable project evidence</title></path>
+            <path class="d-edge" d="M1036 82 H1066" marker-end="url(#flow-arrow)" id="flow-edge-4"><title>Project evidence informs the next capability review</title></path>
+            <g id="flow-node-repo"><title>Understand the project through a bounded catch-up inventory or project brief</title><rect class="d-node" x="12" y="36" width="220" height="92" rx="14"/><text class="d-label" x="30" y="73">Know the repo</text><text class="d-sub" x="30" y="99">catchup or project brief</text></g>
+            <g id="flow-node-plan"><title>Start a task with local context, then make a plan when the work needs one</title><rect class="d-node" x="280" y="36" width="220" height="92" rx="14"/><text class="d-label" x="298" y="73">Orient and plan</text><text class="d-sub" x="298" y="99">start · recall · plan</text></g>
+            <g id="flow-node-build"><title>Build the requested product behavior and run its documented checks plus starter checks</title><rect class="d-node" x="548" y="36" width="220" height="92" rx="14"/><text class="d-label" x="566" y="73">Build and verify</text><text class="d-sub" x="566" y="99">product + starter checks</text></g>
+            <g id="flow-node-finish"><title>Finish captures a snapshot, handoff, learning review, and optional local archive</title><rect class="d-node" x="816" y="36" width="220" height="92" rx="14"/><text class="d-label" x="834" y="73">Finish and learn</text><text class="d-sub" x="834" y="99">snapshot · handoff · friction</text></g>
+            <g id="flow-node-review"><title>Periodic project-logic review checks capability coverage, user feedback, and current practice</title><rect class="d-node" x="1084" y="36" width="250" height="92" rx="14"/><text class="d-label" x="1102" y="73">Review and improve</text><text class="d-sub" x="1102" y="99">skills · feedback · checks</text></g>
+          </svg>
+          <figcaption class="flow-caption" id="system-flow-caption">New clones begin with the shared project brief; existing projects first use a read-only inventory and guided catch-up. Both paths join the same work loop.</figcaption>
+        </figure>
+        <ol class="flow-alt" aria-label="Project Starter work cycle">
+          <li><strong>Know the repo:</strong> run catch-up for an existing project or read the starter's project brief.</li>
+          <li><strong>Orient and plan:</strong> use start and bounded recall; create a plan for larger work.</li>
+          <li><strong>Build and verify:</strong> run the product's checks and the starter checks.</li>
+          <li><strong>Finish and learn:</strong> retain a snapshot, handoff, and sanitized evidence.</li>
+          <li><strong>Review and improve:</strong> find project-specific capability gaps and use feedback.</li>
         </ol>
-      </div>
-      <p class="lv-note"><strong>Existing repository:</strong> there is no overlay installer today. Merge files with a diff, keep existing instructions, hooks, and CI, and do not import this repo's task history as the adopting project's memory. See <a href="../docs/adopting-existing-repo.md">the adoption guide</a>.</p>
-    </section>
 
-    <section class="lv-section" id="capabilities" aria-labelledby="capabilities-heading">
-      <h2 class="lv-h2" id="capabilities-heading">What ships for each coding agent</h2>
-      <p class="lv-intro">A fresh checkout contains shared Markdown workflows plus provider-specific entry points. The path is portable; actual skill discovery and hook behavior depend on the installed agent version.</p>
-      <div class="lv-table-wrap">
-        <table class="lv-table">
-          <thead><tr><th>Agent or tool</th><th>Included in this repo</th><th>How to use it</th></tr></thead>
-          <tbody>
-            <tr><td>Codex</td><td><code>.agents/skills/update-project-logic/</code> and <code>.agents/skills/impeccable/</code></td><td><code>$update-project-logic</code> for project guidance/research refresh; <code>$impeccable</code> for UI and design work. Shared workflow details live in <code>prompts/</code>.</td></tr>
-            <tr><td>Claude Code</td><td><code>.claude/skills/</code> contains the same two skills; <code>.claude/commands/</code> contains eleven workflow commands.</td><td>Invoke <code>/update-project-logic</code>, <code>/impeccable</code>, or <code>/autopilot</code>, <code>/compact</code>, <code>/learn</code>, <code>/plan</code>, <code>/present</code>, <code>/promote</code>, <code>/research</code>, <code>/review</code>, <code>/specialist</code>, <code>/upgrade</code>, and <code>/verify</code>.</td></tr>
-            <tr><td>Cursor</td><td><code>.cursor/skills/impeccable/</code>, shared context rule, and eleven command adapters.</td><td>Invoke <code>/impeccable</code> and the same shared workflow commands. There is no Cursor-specific copy of <code>update-project-logic</code>.</td></tr>
-            <tr><td>Other agents</td><td><code>AGENTS.md</code>, <code>docs/</code>, and <code>prompts/</code> are provider-neutral files.</td><td>Follow the shared workflow directly. The repo does not guarantee native skill or slash-command discovery for other clients.</td></tr>
-            <tr><td>Lavish Editor</td><td><code>.lavish/theme.css</code>, <code>.lavish/theme.js</code>, and local HTML examples.</td><td><code>lavish-axi</code>, its annotation UI, and its local service are external. They are not installed by a fresh checkout.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="lv-cols" style="--cols: 2">
-        <div><h3>Impeccable</h3><p>A bundled design skill for product context, design systems, UI construction, critique, accessibility, responsive layouts, polishing, and related workflows. The design detector downloads a platform binary on first use. Claude and Cursor hook settings are included; inspect them before adopting into custom settings.</p></div>
-        <div><h3>Role cards</h3><p><code>agents/roles/</code> includes UI, UX, Python, and trading briefs. Use <code>prompts/factory.md</code> or <code>./scripts/project specialist</code> to draft a bounded role. A card does not grant permission to spawn an agent or use credentials.</p></div>
-      </div>
-      <p class="lv-label">Full inventory: <a href="../docs/agent-capabilities.md">docs/agent-capabilities.md</a>. Adapter links and paths: <a href="../README.md#using-different-agents-in-one-repository">README</a>.</p>
-    </section>
+        <div class="lv-cols report-cols" style="--cols: 3">
+          <div>
+            <h3>Shared agent contract</h3>
+            <p><a href="../AGENTS.md">AGENTS.md</a> is the common map. Codex, Claude Code, and Cursor entrypoints route to shared instructions and prompts rather than separate policy books.</p>
+          </div>
+          <div>
+            <h3>Project memory</h3>
+            <p>Plans, decisions, friction, research, and snapshots are ordinary files under <code>docs/</code>. Start retrieves up to five sanitized lexical matches from Git and selected Markdown.</p>
+          </div>
+          <div>
+            <h3>Verified improvement</h3>
+            <p>Finish groups repeated friction and records a learning review. Skills, role cards, and proposals stay reviewable; protected policy and permissions do not change automatically.</p>
+          </div>
+        </div>
+        <p class="lv-note review-note"><strong>Learning means better project context and methods.</strong> It is not model fine-tuning, a shared external memory service, or a guarantee that later code will be better. See <a href="../docs/agent-capabilities.md">capabilities</a> and the <a href="../docs/learning-path.md">learning path</a>.</p>
+      </section>
 
-    <section class="lv-section" id="readiness" aria-labelledby="readiness-heading">
-      <h2 class="lv-h2" id="readiness-heading">How well it matches the stated goal</h2>
-      <p class="lv-intro">The strongest fit is low-infrastructure project continuity with deliberate human review. The weak fit is “drop one thing into any repo and immediately prove it makes agents better.”</p>
-      <div class="lv-table-wrap">
-        <table class="lv-table">
-          <thead><tr><th>Goal</th><th>What the repo actually provides</th><th>Read</th></tr></thead>
-          <tbody>
-            <tr><td>Low setup</td><td>Bash, Git, shell utilities; no app runtime or service. Existing-repo adoption still involves manual conflict-aware merges.</td><td>Good for a new starter checkout; partial for an existing project.</td></tr>
-            <tr><td>Low token use</td><td>Concise root contract, bounded lexical history results, task-specific prompts, and skills loaded only when needed.</td><td>Designed for it. Exact token savings are not measured.</td></tr>
-            <tr><td>Learn project context over time</td><td>Friction, reviewed lessons, plans, research, snapshots, decisions, and up to five start-time history matches.</td><td>Real repository-local memory; relevance depends on the agent opening and checking it.</td></tr>
-            <tr><td>Become smarter / more capable</td><td>Better project context and reusable procedures can guide future sessions. There is no model fine-tuning, shared global memory, or automatic skill promotion.</td><td>Indirect support, not model learning or a quality guarantee.</td></tr>
-            <tr><td>Suggest improvements sometimes</td><td>Local deterministic signals plus a weekly GitHub Actions report; a person reviews proposals before changes.</td><td>Governed and visible. The schedule requires GitHub Actions; local projects can run the command manually.</td></tr>
-            <tr><td>Verify readiness</td><td>Starter-specific integrity, security, adapter, memory, and workflow checks. No application-level tests exist here.</td><td>Strong self-checks; adopting projects must add their own acceptance/evaluation harness.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="lv-grid" style="margin-top: 36px">
-        <div><h3>Measured in this review</h3><ul class="lv-list"><li>Source wiring between the shared contract, CLI, memory, checks, provider adapters, and weekly review.</li><li>Offline repo gates and automation fixtures.</li><li>Fresh official guidance around skills, concise context, and task evaluation.</li></ul></div>
-        <div><h3>Not measured here</h3><ul class="lv-list"><li>Whether the same coding task gets a better or faster result with this layer.</li><li>Context-token cost by provider and task size.</li><li>Skill discovery and hook behavior across installed agent versions.</li><li>Installation time and conflict rate in a real existing repo.</li></ul></div>
-      </div>
-    </section>
+      <section class="lv-section report-section" id="paths" aria-labelledby="paths-title">
+        <h2 class="lv-h2" id="paths-title">Choose the starting path</h2>
+        <p class="lv-intro">The setup is deliberately small for a new clone. An existing product gets a read-only map and a conflict-aware integration plan before any files are merged. An older copy of Project Starter should take the complete shared Git history forward.</p>
 
-    <section class="lv-section" id="gaps" aria-labelledby="gaps-heading">
-      <h2 class="lv-h2" id="gaps-heading">Gaps</h2>
-      <p class="lv-intro">These are the remaining gaps after the code and documentation fixes in this pass. They are based on repository inspection plus the official ecosystem sources linked below.</p>
-      <div class="lv-gap-list">
-        <article class="lv-gap">
-          <h3>No safe one-command installer for an existing repo</h3>
-          <p>The repository says “copy or merge,” but an adopter still has to reconcile <code>AGENTS.md</code>, provider settings, Git hooks, CI, and project memory by hand. A naive copier could overwrite existing authority or import this starter's history. I added a conflict-aware guide; a preview-first installer remains the clearest way to meet the “low setup” promise.</p>
-          <p class="lv-label">Next evidence: install into a fixture repo that already has instructions, hooks, and workflows; prove no pre-existing file or hook changes without an explicit choice.</p>
-        </article>
-        <article class="lv-gap">
-          <h3>No empirical measure that agents improve</h3>
-          <p>The shell gates prove file contracts and workflow behavior. They do not compare agent task quality, retries, wall-clock time, or input-token use with and without the starter. The project-logic skill has prompt cases, but the repo check validates the CSV shape rather than running agent sessions.</p>
-          <p class="lv-label">Next evidence: a small matched task set with explicit outcome, process, cleanliness, and token/time checks. Start from the existing experiment system rather than adding a service.</p>
-        </article>
-        <article class="lv-gap">
-          <h3>Provider behavior is described more broadly than it is tested</h3>
-          <p>The core Git hook setup now preserves active native hooks in normal checkouts and linked worktrees, but automated checks do not launch Codex, Claude Code, or Cursor to verify skill discovery, command routing, client hooks, or how each client loads the contract in a linked worktree. The project-logic skill has Codex/Claude copy parity checks; Cursor uses the shared commands and Impeccable files.</p>
-          <p class="lv-label">Next evidence: keep version-stamped, small discovery smoke checks for supported clients; clearly mark unsupported or unverified combinations.</p>
-        </article>
-        <article class="lv-gap">
-          <h3>Automatic periodic review depends on GitHub Actions</h3>
-          <p>The weekly suggestion job is visible in an Actions run summary, but projects without GitHub Actions have no scheduler. They can run <code>./scripts/project suggest-upgrades</code> manually; scheduled execution is intentionally not installed locally.</p>
-          <p class="lv-label">Decision: keep local scheduling opt-in. A launch agent, cron job, or hosted notification would add setup and authority that the core does not currently need.</p>
-        </article>
-      </div>
+        <div class="lv-table-wrap">
+          <table class="lv-table report-table">
+            <thead><tr><th scope="col">Starting point</th><th scope="col">Use this path</th><th scope="col">What it does and does not do</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="status-word">Fresh clone</span><br>Starting a product from this template</td>
+                <td><pre class="code-block">git clone https://github.com/RickyMartin-dev/project-starter.git my-project
+cd my-project
+./scripts/project start --task "Describe the first task"</pre></td>
+                <td>Read <code>AGENTS.md</code>, then tailor <code>docs/project-brief.md</code>, <code>docs/project-commands.md</code>, and <code>docs/architecture.md</code> before relying on the starter's baseline as product truth. Add the application's own quality checks.</td>
+              </tr>
+              <tr>
+                <td><span class="status-word">Existing project</span><br>Adding the harness to a repository that already has an agent setup</td>
+                <td><pre class="code-block">./scripts/project catchup --target ../existing-project --json
+$project-catchup ../existing-project</pre></td>
+                <td>The inventory lists capped, ignore-aware paths and Git/hook state; it does not read file contents, execute commands, or modify the target. The agent then reads relevant docs and proposes the smallest safe merge, preserving existing instructions, provider settings, hooks, CI, and history.</td>
+              </tr>
+              <tr>
+                <td><span class="status-word">Older Starter checkout</span><br>Same repository history, before the Hermes scanner exception</td>
+                <td><pre class="code-block">git status --short
+git pull --ff-only origin main
+./scripts/project check
+./scripts/project release-check</pre></td>
+                <td>Fast-forward the whole history so intermediate scripts, manifest, scanner, and fixtures stay together. This path was simulated from pre-Hermes ancestor <code>5bed5a1</code> to <code>78ae7af</code>; both gates passed with no <code>resources/hermes-agent/</code> directory. Hermes is not a runtime dependency. Diverged or unrelated history needs preservation and a reviewed catch-up.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lv-note review-note"><strong>No blind installer:</strong> the existing-project workflow reduces discovery and conflict risk, but integration still merges selected files after review. That boundary protects project-owned instructions, hooks, settings, and CI; adoption effort in real projects remains unmeasured. See the <a href="../docs/adopting-existing-repo.md">adoption guide</a> and <a href="../prompts/catchup.md">catch-up workflow</a>.</p>
+      </section>
 
-      <h3 style="margin-top: 52px">Research sources checked 2026-11-28</h3>
-      <ul class="lv-source-list">
-        <li><a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra" target="_blank" rel="noreferrer">OpenAI · Rethinking skills and prompts</a> <span>Keep always-loaded instructions relevant; place detailed task procedures in skills.</span></li>
-        <li><a href="https://developers.openai.com/blog/skills-agents-sdk" target="_blank" rel="noreferrer">OpenAI · Using skills to accelerate OSS maintenance</a> <span>Repository policy plus progressive-disclosure skills can keep repeatable workflow context out of the initial prompt.</span></li>
-        <li><a href="https://developers.openai.com/blog/eval-skills" target="_blank" rel="noreferrer">OpenAI · Testing Agent Skills Systematically with Evals</a> <span>Small task-grounded evals can score activation, process, outcome, cleanliness, and efficiency.</span></li>
-        <li><a href="https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation" target="_blank" rel="noreferrer">Anthropic · Agent Skills donated to AAIF</a> <span>Confirms an open, vendor-neutral skill standard and foundation stewardship.</span></li>
-        <li><a href="https://github.com/agentskills/agentskills" target="_blank" rel="noreferrer">Agent Skills specification</a> <span>Describes staged discovery, activation, and execution for portable skill folders.</span></li>
-        <li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands" target="_blank" rel="noreferrer">GitHub Docs · Workflow commands and job summaries</a> <span>Documents <code>GITHUB_STEP_SUMMARY</code> for visible Markdown output in a workflow run.</span></li>
-      </ul>
-      <p class="lv-note"><strong>Limits:</strong> official guidance establishes current formats and recommendations, not successful runtime behavior for every installed client. This review did not run agent-provider sessions or use project production data. No model improvement is inferred from files existing.</p>
-    </section>
+      <section class="lv-section report-section" id="workflow" aria-labelledby="workflow-title">
+        <h2 class="lv-h2" id="workflow-title">Use the layer efficiently</h2>
+        <p class="lv-intro">The routine path is agent-operated. Load the shared contract once, then open only the task-relevant docs, skill, and checks. Start is the quick path; finish runs the full starter and release gates.</p>
+        <ol class="lv-steps report-steps">
+          <li><div><h3>Orient</h3><p>Run <code>./scripts/project start --task "..."</code>, read <code>AGENTS.md</code>, and open <code>.agent-state/session-context.md</code>. Its bounded history matches are evidence, not current instructions.</p></div></li>
+          <li><div><h3>Plan only as needed</h3><p>Use <code>./scripts/project plan &lt;slug&gt; "..."</code> for substantial work. Keep a trivial fix direct; use a focused prompt or skill only when it fits the task.</p></div></li>
+          <li><div><h3>Verify the product and the starter</h3><p>Run the adopting app's documented tests/build checks, then <code>./scripts/project check</code>. Use <code>./scripts/project release-check</code> before publishing.</p></div></li>
+          <li><div><h3>Keep useful learning</h3><p>Finish verified work with <code>./scripts/project finish --summary "..."</code>. It writes a local snapshot and handoff; a shared archive is optional and off unless configured.</p></div></li>
+        </ol>
+        <div class="lv-cols report-cols" style="--cols: 3">
+          <div>
+            <h3>Low setup</h3>
+            <p>Core needs are Bash, Git, and common shell tools. No application runtime, dependency install, local service, or required environment variable is added.</p>
+          </div>
+          <div>
+            <h3>Bounded context</h3>
+            <p>Start recall is limited to five results; focused recall accepts one to ten. It excludes raw transcripts, ignored <code>resources/</code>, local state, and external services.</p>
+          </div>
+          <div>
+            <h3>Optional extras</h3>
+            <p>Python 3 is used only for a configured snapshot archive. Impeccable may download its detector on first use. Lavish Editor and its annotation service are external, not installed by a fresh pull.</p>
+          </div>
+        </div>
+        <p class="table-intro">Command and boundary details: <a href="../docs/project-commands.md">project commands</a>, <a href="../docs/automation.md">automation</a>, and <a href="../docs/security.md">security</a>.</p>
+      </section>
 
-    <footer class="lv-footer"><p>Repository sources: <a href="../AGENTS.md">AGENTS.md</a>, <a href="../README.md">README.md</a>, <a href="../docs/architecture.md">docs/architecture.md</a>, <a href="../docs/automation.md">docs/automation.md</a>, <a href="../docs/project-commands.md">docs/project-commands.md</a>, <a href="../docs/agent-capabilities.md">docs/agent-capabilities.md</a>, <a href="../docs/research/2026-11-28-agent-ecosystem-gaps.md">research brief</a>, and <code>scripts/</code>. This page summarizes evidence; the repository remains the source of truth.</p></footer>
-  </main>
+      <section class="lv-section report-section" id="skills" aria-labelledby="skills-title">
+        <h2 class="lv-h2" id="skills-title">Skills and entrypoints in a fresh pull</h2>
+        <p class="lv-intro">Repository files are present after clone; agent command discovery still depends on the installed client and version. The shared source is <code>AGENTS.md</code>, <code>docs/</code>, and <code>prompts/</code>. Use the <a href="../docs/agent-capabilities.md">full provider inventory</a> for exact paths and limits.</p>
+        <div class="lv-table-wrap">
+          <table class="lv-table report-table">
+            <thead><tr><th scope="col">Provider</th><th scope="col">Available after checkout</th><th scope="col">Useful entrypoints</th></tr></thead>
+            <tbody>
+              <tr><td>Codex</td><td><code>.agents/skills/</code> includes <code>project-catchup</code>, <code>update-project-logic</code>, and <code>impeccable</code>.</td><td><code>$project-catchup</code> maps an existing repository; <code>$update-project-logic</code> reviews project guidance and current practice; <code>$impeccable</code> supports UI/design tasks.</td></tr>
+              <tr><td>Claude Code</td><td><code>.claude/skills/</code> includes project-logic and Impeccable skills. <code>.claude/commands/</code> contains 12 shared workflow adapters, including catch-up, plan, verify, review, learn, research, upgrade, and specialist.</td><td>Use <code>/catchup</code>, <code>/update-project-logic</code>, <code>/impeccable</code>, and the task-matched shared command. Claude Code instructions route back to <code>AGENTS.md</code>.</td></tr>
+              <tr><td>Cursor</td><td>Discovers the shared <code>.agents/skills/update-project-logic/</code>; <code>.cursor/skills/impeccable/</code> and 12 <code>.cursor/commands/</code> adapters are included.</td><td>Use <code>/update-project-logic</code>, <code>/impeccable</code>, <code>/catchup</code>, and the shared plan/review/verification commands. The project-logic skill is not duplicated in Cursor command files.</td></tr>
+              <tr><td>Other coding agents</td><td><code>AGENTS.md</code>, <code>README.md</code>, <code>docs/</code>, <code>prompts/</code>, and <code>./scripts/project</code>.</td><td>Read the shared contract; run <code>./scripts/project catchup</code> to inventory a target; follow the relevant prompt. Native skill/command discovery is not guaranteed.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="lv-cols report-cols" style="--cols: 2">
+          <div>
+            <h3>Impeccable and specialist roles</h3>
+            <p>Impeccable supplies focused UI, accessibility, responsive, and design-system workflows. The bundled detector may download a platform binary on first run. Existing role cards cover UI, UX, Python, and trading; <code>./scripts/project specialist</code> can draft a bounded project-specific role for review.</p>
+          </div>
+          <div>
+            <h3>Lavish review pages</h3>
+            <p><code>.lavish/theme.css</code> and sample HTML ship in the repository. The <code>lavish-axi</code> CLI, annotation interface, and editor service are separate optional tools. This readiness report also opens directly in a browser using the local theme assets.</p>
+          </div>
+        </div>
+        <p class="lv-note review-note"><strong>A role card is not authority.</strong> It describes bounded inputs, outputs, and evidence; it does not install a tool, grant credentials, or automatically spawn an agent.</p>
+      </section>
+
+      <section class="lv-section report-section" id="improvement" aria-labelledby="improvement-title">
+        <h2 class="lv-h2" id="improvement-title">How the agent improves with the project</h2>
+        <p class="lv-intro">A full <code>/update-project-logic</code> or <code>$update-project-logic</code> review combines project-specific capability discovery and optional user feedback. The separate <code>/update-repo</code> or <code>$update-repo</code> workflow keeps the checked-in agent adapters current as frameworks change.</p>
+        <ol class="lv-steps report-steps">
+          <li><div><h3>Get a bounded reminder</h3><p>After a dated project-logic report is more than 30 days old, <code>start</code> and <code>suggest-upgrades</code> surface a deterministic review signal. It does not start a model or edit files.</p></div></li>
+          <li><div><h3>Ask once during an interactive review</h3><p>The review asks if the user has a recent example of an agent miss; “none” is fine. It is not asked on routine feature work or by the unattended weekly GitHub summary. Review continues if no answer arrives.</p></div></li>
+          <li><div><h3>Compare project needs with agent coverage</h3><p>Inspect the project brief, architecture, actual task patterns, skills, role cards, provider discovery, quality rules, and existing friction/evals. Look for missing project-relevant help such as UI motion, backend/API work, testing, or a domain capability.</p></div></li>
+          <li><div><h3>Diagnose the example before changing guidance</h3><p>Compare the user's expectation with the visible request, result, code/artifact, and current project guidance. A miss could come from missing context, unclear acceptance criteria, a skill not being invoked, missing verification, or a model limitation. Do not assume it needs a new skill.</p></div></li>
+          <li><div><h3>Make a small, testable improvement</h3><p>Clarify a relevant project skill or role, add a quality rule or small eval, or retain unresolved evidence as sanitized friction/proposal. General lessons still need repeated evidence and an enforcing check.</p></div></li>
+        </ol>
+        <p class="lv-note review-note"><strong>Feedback is optional and evidence-led.</strong> A user example guides investigation; it is not stored as a transcript or treated as a confirmed root cause. If the user has no example, the project-context and current-practice review still proceeds. See <a href="../prompts/update-project-logic.md">the shared review prompt</a>, <a href="../prompts/learn.md">learning protocol</a>, and <a href="../docs/automation.md">automation contract</a>.</p>
+        <p class="lv-note review-note"><strong>Framework updates have a separate path.</strong> <code>/update-repo</code> checks official changes against the actual Codex, Claude Code, Cursor, and any other observed adapters. It performs broad ecosystem discovery at most every 90 days when run; an independent 30-day reminder is passive and never browses or starts an agent.</p>
+        <p class="table-intro">Project-specific opportunity: examine the actual repository's domain and repeated work before creating any new skill. Existing Impeccable coverage, task-specific prompts, product rules, and role cards may already be enough.</p>
+      </section>
+
+      <section class="lv-section report-section" id="readiness" aria-labelledby="readiness-title">
+        <h2 class="lv-h2" id="readiness-title">How closely it matches its goal</h2>
+        <p class="lv-intro">The strongest fit is low-infrastructure continuity with reviewable learning and an explicit path to discover missing agent skills. The weakest fit is measurable proof that agents now perform better or that adoption takes little time.</p>
+        <div class="lv-table-wrap">
+          <table class="lv-table report-table">
+            <thead><tr><th scope="col">Goal</th><th scope="col">What the repo provides</th><th scope="col">Assessment</th></tr></thead>
+            <tbody>
+              <tr><td>Low setup</td><td>Bash/Git CLI, no app runtime or required service. Existing projects have a capped read-only catch-up inventory and guided merge plan.</td><td><span class="status-word">Good base</span> A new clone is simple; integrating files into a real existing harness still needs review.</td></tr>
+              <tr><td>Low token overhead</td><td>Short root map, task-specific prompts and skills, bounded lexical history retrieval, and no always-on model call.</td><td><span class="status-word">Designed for it</span> Token savings are not measured by task or provider.</td></tr>
+              <tr><td>Understand a project over time</td><td>Project brief, architecture, decisions, plans, friction, lessons, research, snapshots, Git subject recall, and optional local archiving.</td><td><span class="status-word">Implemented</span> Memory stays local and reviewable; relevance still depends on agents reading and checking it.</td></tr>
+              <tr><td>Become more capable for this project</td><td>Periodic context-aware review maps the real work to available skills, role cards, and verification. Optional user examples help diagnose misses.</td><td><span class="status-word">Process exists</span> Quality improvement from the new review has not been measured yet.</td></tr>
+              <tr><td>Stay compatible as coding agents change</td><td><code>/update-repo</code> checks official provider changes against repo adapters, with its own 30-day signal and a 90-day ecosystem discovery on invocation.</td><td><span class="status-word">Process added</span> Coverage is bounded and client discovery still needs live smoke checks.</td></tr>
+              <tr><td>Suggest improvements over time</td><td>Repeated friction, dated research, separate 30-day project-logic and framework signals, and weekly evidence in <code>GITHUB_STEP_SUMMARY</code>.</td><td><span class="status-word">Governed</span> Signals are passive. An interactive agent must act; people review proposals and protected changes.</td></tr>
+              <tr><td>Verify product readiness</td><td>Starter contract, security, adapters, workflow, memory, archive, and fixture checks.</td><td><span class="status-word">Starter only</span> Adopters supply their own application tests, build, and deployment checks.</td></tr>
+              <tr><td>Update older checkouts safely</td><td>Documented whole-history <code>--ff-only</code> path and compatibility simulation from a pre-Hermes commit.</td><td><span class="status-word">Verified</span> Only applies when old and new versions share ancestry and the old branch can fast-forward.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lv-cols report-cols" style="--cols: 2">
+          <div>
+            <h3>Checked in this repository</h3>
+            <ul>
+              <li>Source wiring for the shared contract, CLI, skills, provider surfaces, memory, and improvement loop.</li>
+              <li>Read-only catch-up fixtures, freshness boundary cases, and cross-provider prompt/eval contracts.</li>
+              <li>Separate project-logic and framework-review freshness fixtures; `update-repo` routes to Codex, Claude Code, and Cursor skill surfaces.</li>
+              <li>Starter and release gates; pre-Hermes fast-forward simulation without a local Hermes checkout.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Not demonstrated by these checks</h3>
+            <ul>
+              <li>Better agent outcomes, fewer retries, or lower token/time cost on real tasks.</li>
+              <li>Live skill discovery and hook behavior in every installed client or linked worktree.</li>
+              <li>Time and conflict rate while integrating the starter into a real, non-empty application repo.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="table-intro">The repository gate is <code>./scripts/project check</code>; the full local release gate is <code>./scripts/project release-check</code>. Neither replaces product-specific acceptance tests. See <a href="../docs/project-commands.md">exact commands</a>.</p>
+      </section>
+
+      <section class="lv-section report-section" id="sources" aria-labelledby="sources-title">
+        <h2 class="lv-h2" id="sources-title">Evidence and research used</h2>
+        <p class="lv-intro">Repository behavior is grounded in source files and contract checks. External practice sources below were last checked on 2026-11-28 in the dated research notes; they inform the review but do not prove provider runtime behavior.</p>
+        <ul class="source-list">
+          <li><a href="../AGENTS.md">Shared agent contract</a><br>Task start/finish, project logic refresh triggers, safety boundaries, verification, and knowledge map.</li>
+          <li><a href="../docs/agent-capabilities.md">Fresh-checkout capability inventory</a><br>Codex, Claude Code, Cursor, other agents, optional tools, and discovery limits.</li>
+          <li><a href="../docs/adopting-existing-repo.md">Existing-project adoption and old-checkout update guide</a><br>Catch-up integration path, fast-forward requirement, and pre-Hermes boundary.</li>
+          <li><a href="../prompts/catchup.md">Catch-up workflow</a> · <a href="../scripts/check-catchup.sh">Catch-up fixtures</a><br>Target reading and preservation rules versus the read-only inventory command.</li>
+          <li><a href="../prompts/update-project-logic.md">Project-logic review</a> · <a href="../scripts/check-project-logic-skill.sh">Workflow contract check</a><br>Capability-gap discovery, user-feedback handling, and provider routing.</li>
+          <li><a href="../prompts/update-repo.md">Framework compatibility review</a> · <a href="../scripts/check-update-repo.sh">Workflow contract check</a><br>Dynamic provider discovery, primary-source checks, compatibility decisions, and low-cost cadence.</li>
+          <li><a href="../docs/research/2026-11-28-update-project-logic.md">Current-practice review</a><br>Provider versions, skills, model identity limits, update decisions, and the 30-day signal.</li>
+          <li><a href="../docs/research/2026-11-28-update-repo.md">Framework compatibility baseline</a><br>Current release channels, emerging interoperability surfaces, adoption choices, and remaining provider smoke-test gaps.</li>
+          <li><a href="../docs/research/2026-11-28-agent-ecosystem-gaps.md">Prior repo-wide gap analysis</a><br>Official sources and evidence limits for skills, evaluations, and adoption.</li>
+          <li><a href="../docs/CHANGELOG.md">Current changelog</a> · <a href="../docs/plans/completed/pre-hermes-upgrade.md">Pre-Hermes compatibility evidence</a><br>Latest repo changes and the tested upgrade path.</li>
+          <li><a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra" target="_blank" rel="noopener noreferrer">OpenAI · Rethinking skills and prompts</a><br>Short always-loaded context and task-specific procedural guidance; checked 2026-11-28.</li>
+          <li><a href="https://developers.openai.com/blog/eval-skills" target="_blank" rel="noopener noreferrer">OpenAI · Testing Agent Skills systematically with evals</a><br>Evaluate activation, process, outcome, cleanliness, and efficiency; checked 2026-11-28.</li>
+          <li><a href="https://github.com/agentskills/agentskills" target="_blank" rel="noopener noreferrer">Agent Skills specification</a> · <a href="https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation" target="_blank" rel="noopener noreferrer">Anthropic · Skills donated to AAIF</a><br>Portable skill format and standards stewardship; checked 2026-11-28.</li>
+          <li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands" target="_blank" rel="noopener noreferrer">GitHub Actions workflow commands</a><br>Run-summary surface used for weekly suggestions; checked 2026-11-28.</li>
+        </ul>
+        <p class="lv-note review-note"><strong>Limits:</strong> no external agent session, product task benchmark, or adopter integration study was run for this report. The user-provided “seamless animation” line is treated as an illustrative example, not an observed incident. No agent-quality improvement is claimed.</p>
+      </section>
+
+      <section class="lv-section report-section" id="gaps" aria-labelledby="gaps-title">
+        <h2 class="lv-h2" id="gaps-title">Gaps and boundaries</h2>
+        <p class="lv-intro">This section updates the earlier <a href="../docs/research/2026-11-28-agent-ecosystem-gaps.md">gap analysis</a> against the newer catch-up, self-review, and compatibility workflows. Some former gaps are now partly or fully addressed; the remaining ones are stated with evidence and limits.</p>
+
+        <div class="gap-group">
+          <h3>Addressed or narrowed by recent changes</h3>
+          <div class="lv-table-wrap">
+            <table class="lv-table report-table">
+              <thead><tr><th scope="col">Earlier gap</th><th scope="col">Current state</th><th scope="col">Remaining limit</th></tr></thead>
+              <tbody>
+                <tr><td>Existing-project setup was only described as copying or merging</td><td><span class="status-word">Addressed</span> A bounded, read-only catch-up command and shared Codex/Claude/Cursor workflow now map instructions, harnesses, quality surfaces, hooks, and project docs before integration.</td><td>There is still no one-command overlay. Target files are read by the agent in a later step and selected changes remain reviewable.</td></tr>
+                <tr><td>Project improvement had no recurring agent/model freshness signal</td><td><span class="status-word">Addressed</span> A 30-day dated-review signal is visible at task start and in the weekly GitHub summary; the shared workflow is available to all three providers.</td><td>The signal is passive and only runs a review when an interactive agent takes it up. It does not monitor every change live.</td></tr>
+                <tr><td>Framework releases and new coding agents were not tracked independently</td><td><span class="status-word">Addressed</span> A shared <code>/update-repo</code> skill compares official changes with checked-in adapters, writes dated reports, and has its own 30-day signal plus a bounded 90-day ecosystem discovery.</td><td>It reviews updates only when an agent acts on the reminder or the user runs it; it does not promise support for every framework or monitor vendors continuously.</td></tr>
+                <tr><td>Project-specific skill gaps and user feedback were not a required review step</td><td><span class="status-word">Added in this update</span> Full interactive reviews compare real project work with current skills, roles, and checks, and ask once for optional examples of agent misses.</td><td>The mechanism is newly specified and contract-tested; its usefulness on real user examples is not measured yet.</td></tr>
+                <tr><td>Older Starter code might imply a Hermes runtime dependency</td><td><span class="status-word">Verified</span> The whole-history fast-forward from pre-Hermes ancestor <code>5bed5a1</code> passed both gates without <code>resources/hermes-agent/</code>.</td><td>Fast-forward applies to shared ancestry and a cleanly fast-forwardable branch; divergent histories still need a careful merge.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="gap-group">
+          <h3>Still open, unmeasured, or intentionally gated</h3>
+          <div class="lv-table-wrap risk-table">
+            <table class="lv-table report-table">
+              <thead><tr><th scope="col">Gap</th><th scope="col">Why it matters</th><th scope="col">Best next evidence</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                <tr><td>Agent performance and token savings have no baseline</td><td>Structural checks show the workflow is wired and bounded. They do not show better task correctness, fewer retries, faster work, more useful memory, or fewer tokens.</td><td>Use a small matched task set with outcome, process, cleanliness, user rating, token, and time measures. Keep the evaluator simple; avoid a service until evidence warrants one.</td><td><span class="status-word status-watch">Open</span> Backlog candidate.</td></tr>
+                <tr><td>Existing-repo setup cost is not measured</td><td>Fixtures prove the catch-up inventory is bounded and non-mutating. No real non-empty adopting repo has been integrated in this review.</td><td>On an authorized test repo, track preserved files, conflicting surfaces, first verified change time, and owner review effort. Keep the target unmodified until integration is requested.</td><td><span class="status-word status-watch">Partial</span> Guided path exists; merge remains manual by design.</td></tr>
+                <tr><td>Live provider behavior is not fully tested</td><td>Files and command routes are checked, but shell gates do not launch every Codex, Claude Code, or Cursor version to confirm skill discovery, hooks, and linked-worktree behavior.</td><td>Maintain small version-stamped smoke checks for supported client installs and mark unknown combinations clearly.</td><td><span class="status-word status-watch">Open</span> Discovery depends on client/version.</td></tr>
+                <tr><td>Periodic review is a reminder, not an always-on service</td><td>Local users get a due signal at task start; scheduled GitHub Actions only publish suggestions through <code>GITHUB_STEP_SUMMARY</code>.</td><td>No extra scheduler is recommended without evidence. Run <code>./scripts/project suggest-upgrades</code> manually when no interactive start or GitHub schedule is available.</td><td><span class="status-word status-watch">Intentional</span> Avoids background agents, credentials, and setup.</td></tr>
+                <tr><td>Bundled Impeccable release trails the reviewed upstream release</td><td>The dated current-practice report found an upstream version gap, but local launcher/provider copies include project safety behavior.</td><td>Use the existing backlog proposal to compare upstream against all provider copies, verify tests, and keep a rollback path before updating.</td><td><span class="status-word status-watch">Deferred</span> See <a href="../docs/upgrades/proposals/impeccable-refresh.md">review proposal</a>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="lv-note review-note"><strong>Project Starter's own conclusion:</strong> the core aim is coherent: small repo-local context, safe onboarding, useful continuity, and reviewable self-improvement. The largest proof gap is whether those mechanisms measurably improve agent outcomes without increasing setup or context cost. User feedback and project-aware skill discovery now provide a direct signal for where to investigate next.</p>
+      </section>
+    </main>
+
+    <footer class="lv-wrap lv-footer">
+      <p>Source of truth: repository instructions, code, docs, and checks. This report is a reading aid; update it when the agent surfaces, onboarding workflow, or improvement loop changes.</p>
+      <div class="footer-links"><a href="../README.md">README</a><a href="../AGENTS.md">Agent guide</a><a href="../docs/architecture.md">Architecture</a><a href="../docs/agent-capabilities.md">Capabilities</a><a href="#top">Back to top</a></div>
+    </footer>
+  </div>
   <script src="../.lavish/theme.js"></script>
 </body>
 </html>

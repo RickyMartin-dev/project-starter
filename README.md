@@ -14,7 +14,7 @@ The starter keeps the shared contract small, puts durable project knowledge in p
 - A read-only `project catchup` inventory and guided workflow for mapping existing projects and their agent harnesses before integration.
 - Local hardening checks for secrets, workflow supply chain, instruction drift, prompt injection, manifest integrity, and learning proposals.
 - A project-local history and learning loop: task start recalls relevant Git and Markdown records; task finish groups friction, records learning outcomes, and drafts proposals without global memory or hidden orchestration.
-- A shared project-logic refresh workflow for Codex, Claude Code, and Cursor that reviews verified learning, current provider/model practice, and project improvement opportunities.
+- A shared project-logic refresh workflow for Codex, Claude Code, and Cursor that compares project needs with agent skills and checks, reviews current provider/model practice, and can turn user examples of agent misses into verified project-local improvements.
 - Optional second-brain snapshot archiving for users who want task snapshots shared across repositories.
 - Compaction snapshots and a second-brain index so full project context survives long sessions and model switches.
 - Fresh research comparisons, deterministic upgrade suggestions, and bounded specialist role cards for UI, UX, Python, trading, and any project-specific domain.
@@ -51,6 +51,10 @@ cd my-project
 # Refresh project guidance, review improvements, and check current AI practice.
 # Claude Code / Cursor: /update-project-logic
 # Codex:                $update-project-logic
+
+# Check coding-agent framework compatibility and official changes.
+# Claude Code / Cursor: /update-repo
+# Codex:                $update-repo
 
 # Start the first piece of real work.
 ./scripts/project plan first-feature "First feature"
@@ -89,17 +93,18 @@ Use [`docs/learning-path.md`](docs/learning-path.md) to grow autonomy in stages:
 
 | Tool | Shared entry point | Native extras in this starter |
 | --- | --- | --- |
-| Codex | `AGENTS.md` | Repo skills live in `.agents/skills/`; invoke `$update-project-logic` or `$project-catchup`. |
-| Claude Code | `CLAUDE.md` → `@AGENTS.md` | `.claude/skills/` exposes `/update-project-logic`; use `/catchup` to orient in an existing project. |
-| Cursor | `AGENTS.md` plus `.cursor/rules/` | Discovers the shared `/update-project-logic` skill from `.agents/skills/`; `.cursor/commands/` exposes `/catchup` and other workflows. |
+| Codex | `AGENTS.md` | Repo skills live in `.agents/skills/`; invoke `$update-repo`, `$update-project-logic`, or `$project-catchup`. |
+| Claude Code | `CLAUDE.md` → `@AGENTS.md` | `.claude/skills/` exposes `/update-repo` and `/update-project-logic`; use `/catchup` to orient in an existing project. |
+| Cursor | `AGENTS.md` plus `.cursor/rules/` | Discovers shared `/update-repo` and `/update-project-logic` skills from `.agents/skills/`; `.cursor/commands/` exposes `/catchup` and other workflows. |
 | Other agents | `README.md`, `docs/`, and `prompts/` | Use `./scripts/project catchup` to inventory a repo, then follow `prompts/catchup.md`. |
 
 Keep the shared source of truth in `AGENTS.md` and `docs/`. Native adapter files should point to that source, not fork it into competing rulebooks.
 
 ## Built-in skills and workflows
 
-- Codex discovers the repo skills `update-project-logic` and `impeccable` under `.agents/skills/`.
-- Claude Code includes `/update-project-logic` and `/impeccable`; Cursor includes `/update-project-logic` and `/impeccable`. Both expose shared workflow commands such as `/plan`, `/verify`, `/review`, `/learn`, `/research`, `/promote`, `/compact`, `/upgrade`, `/specialist`, `/autopilot`, and `/present`.
+- Codex discovers the repo skills `update-repo`, `update-project-logic`, and `impeccable` under `.agents/skills/`.
+- Claude Code includes `/update-repo`, `/update-project-logic`, and `/impeccable`; Cursor discovers the same shared skills. Both expose shared workflow commands such as `/plan`, `/verify`, `/review`, `/learn`, `/research`, `/promote`, `/compact`, `/upgrade`, `/specialist`, `/autopilot`, and `/present`.
+- A requested or due full project-logic review checks for missing project-specific agent knowledge and asks once for optional examples of recent agent misses. It keeps investigating if the user has no example; suggestions must be grounded in project evidence.
 - Impeccable bundles detailed design and accessibility workflows. Its detector downloads a platform binary the first time it runs; the core project commands do not need it.
 - Lavish is an optional external editor/CLI. This repository includes `.lavish/` themes and example review pages, but a fresh checkout does not install the `lavish-axi` command or its annotation service.
 
@@ -113,7 +118,7 @@ At finish, the project groups repeated friction into proposals, records the lear
 
 ## Research, upgrades, and specialist agents
 
-Use [`docs/research/README.md`](docs/research/README.md) to create dated comparisons and [`docs/upgrades/README.md`](docs/upgrades/README.md) to turn evidence into a bounded backlog. The current AI-practice review is due every 30 days; `./scripts/project suggest-upgrades --json` surfaces that signal without starting an agent or changing policy.
+Use [`docs/research/README.md`](docs/research/README.md) to create dated comparisons and [`docs/upgrades/README.md`](docs/upgrades/README.md) to turn evidence into a bounded backlog. Separate 30-day signals track project-specific logic and framework compatibility; `./scripts/project suggest-upgrades --json` surfaces them without starting an agent or changing policy. `/update-repo` does a broad framework ecosystem discovery at most every 90 days when invoked.
 
 Specialists are portable Markdown role cards under [`agents/`](agents/). The factory prompt can draft a UI, UX, Python, trading, or domain-specific role, but a reviewer must approve scope and evidence before delegation. This keeps “agents that create agents” safe and portable across runtimes rather than hiding a provider-specific supervisor in the starter.
 

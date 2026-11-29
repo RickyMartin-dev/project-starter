@@ -4,9 +4,11 @@ All notable changes to this starter are recorded here.
 
 ## 2026-11-28
 
+- Extended the shared project-logic review to identify project-specific agent capability gaps and ask for optional, recent user examples of underperformance; feedback must be diagnosed, sanitized, and verified before it becomes durable guidance.
 - Documented the full-history fast-forward path for older Project Starter checkouts and verified the release gates on a pre-Hermes ancestor without a local Hermes checkout.
 - Added a read-only existing-project catch-up inventory and a shared cross-agent workflow for mapping project structure, quality gates, and coding-agent harnesses before safe integration.
 - Added a 30-day current AI-practice review signal, a canonical self-review workflow for Codex/Claude Code/Cursor, explicit Project Starter dogfooding guidance, and provider/eval checks. The reminder is passive; it does not start an agent or alter policy.
+- Added `/update-repo` / `$update-repo` for current coding-agent framework compatibility, periodic discovery of new ecosystems, official-source reports, and its own passive 30-day signal. Framework scans are bounded and do not change global tools or settings.
 
 ## 2026-11-24
 

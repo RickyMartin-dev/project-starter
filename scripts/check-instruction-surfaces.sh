@@ -48,7 +48,7 @@ if grep -qF '[TODO:' .agents/skills/project-catchup/SKILL.md; then
   failures=$((failures + 1))
 fi
 
-agent_surfaces=(AGENTS.md CLAUDE.md .agents/skills/project-catchup/SKILL.md .agents/skills/update-project-logic/SKILL.md .cursor .claude prompts)
+agent_surfaces=(AGENTS.md CLAUDE.md .agents/skills/project-catchup/SKILL.md .agents/skills/update-project-logic/SKILL.md .agents/skills/update-repo/SKILL.md .cursor .claude prompts)
 if grep -RInE \
   -e 'curl[[:space:]].*\|[[:space:]]*(sh|bash)' \
   -e 'rm[[:space:]]+-rf[[:space:]]+/' \
