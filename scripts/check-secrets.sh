@@ -64,12 +64,12 @@ fi
 
 find_sensitive_names() {
   if [[ "$skip_resource_checkout" == true ]]; then
-    find . -path "./$resource_checkout" -prune -o -type f ! -path './.git/*' ! -path './scripts/check-secrets.sh' ! -path './.agentic/secret-scan-ignore' \( \
+    find . -path "./$resource_checkout" -prune -o \( -type f -o -type l \) ! -path './.git/*' ! -path './scripts/check-secrets.sh' ! -path './.agentic/secret-scan-ignore' \( \
       -name '.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o \
       -iname '*credentials*' -o -iname '*secret*' \
     \) "$@"
   else
-    find . -type f ! -path './.git/*' ! -path './scripts/check-secrets.sh' ! -path './.agentic/secret-scan-ignore' \( \
+    find . \( -type f -o -type l \) ! -path './.git/*' ! -path './scripts/check-secrets.sh' ! -path './.agentic/secret-scan-ignore' \( \
       -name '.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o \
       -iname '*credentials*' -o -iname '*secret*' \
     \) "$@"
@@ -94,8 +94,16 @@ scan_files=()
 if [[ -d .git ]]; then
   while IFS= read -r -d '' file; do
     case "$file" in
-      scripts/check-secrets.sh|.git/*|.codex/*|.agent-state/*|node_modules/*|dist/*|build/*|coverage/*)
+      scripts/check-secrets.sh|.git/*|.agent-state/*|node_modules/*|dist/*|build/*|coverage/*)
         continue
+        ;;
+      .codex/*)
+        # Scan committed Codex configuration because it is repository policy.
+        # Keep untracked and ignored local state private.
+        if ! git ls-files --cached --error-unmatch -- "$file" >/dev/null 2>&1; then
+          continue
+        fi
+        scan_files+=("$file")
         ;;
       *)
         if is_allowlisted "$file"; then
@@ -129,7 +137,8 @@ fi
 
 for pattern in "${credential_patterns[@]}"; do
   for file in "${scan_files[@]}"; do
-    if grep -aE "$pattern" "$file" >/dev/null 2>&1; then
+    if { [[ -L "$file" ]] && readlink "$file" | grep -aE "$pattern" >/dev/null 2>&1; } || \
+       { [[ ! -L "$file" ]] && grep -aE "$pattern" "$file" >/dev/null 2>&1; }; then
       printf 'possible credential material matched in %s: %s\n' "$file" "$pattern" >&2
       failures=$((failures + 1))
       break

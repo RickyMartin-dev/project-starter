@@ -1,8 +1,45 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 source "$ROOT_DIR/scripts/learning-evidence.sh"
+
+ensure_safe_output_target() {
+  local target="$1" relative parent current component directory
+  case "$target" in
+    "$ROOT_DIR"/*) relative="${target#"$ROOT_DIR"/}" ;;
+    *) printf 'refusing output outside the repository: %s\n' "$target" >&2; return 1 ;;
+  esac
+  if [[ -z "$relative" || "$relative" == /* || "$relative" == *'/../'* || "$relative" == ../* || "$relative" == */.. ]]; then
+    printf 'refusing unsafe repository output path: %s\n' "$target" >&2
+    return 1
+  fi
+  parent="${relative%/*}"
+  [[ "$parent" != "$relative" ]] || parent=''
+  current="$ROOT_DIR"
+  while [[ -n "$parent" ]]; do
+    component="${parent%%/*}"
+    if [[ "$parent" == */* ]]; then parent="${parent#*/}"; else parent=''; fi
+    if [[ -z "$component" || "$component" == . || "$component" == .. ]]; then
+      printf 'refusing unsafe repository output path: %s\n' "$target" >&2
+      return 1
+    fi
+    directory="$current/$component"
+    if [[ -L "$directory" || ( -e "$directory" && ! -d "$directory" ) ]]; then
+      printf 'refusing unsafe repository output directory: %s\n' "$directory" >&2
+      return 1
+    fi
+    if [[ ! -d "$directory" ]] && ! mkdir "$directory"; then
+      printf 'could not create repository output directory: %s\n' "$directory" >&2
+      return 1
+    fi
+    current="$directory"
+  done
+  if [[ -L "$target" || ( -e "$target" && ! -f "$target" ) ]]; then
+    printf 'refusing unsafe repository output file: %s\n' "$target" >&2
+    return 1
+  fi
+}
 
 usage() {
   cat <<'EOF'
@@ -60,6 +97,7 @@ render_template() {
   local slug="$3"
   local title="$4"
   local today
+  ensure_safe_output_target "$target" || return 1
   today="$(date +%F)"
   while IFS= read -r line; do
     case "$line" in
@@ -93,12 +131,14 @@ append_snapshot_doc() {
   printf '\n'
 }
 
-compact_snapshot() {
+compact_snapshot() (
   local slug="$1"
   local title="$2"
   local stamp target
+  cd "$ROOT_DIR" || return 1
   stamp="$(date +%Y-%m-%d-%H%M)"
   target="$ROOT_DIR/docs/compactions/${stamp}-${slug}.md"
+  ensure_safe_output_target "$target" || return 1
   if [[ -e "$target" ]]; then
     printf 'compaction already exists: %s\n' "$target" >&2
     exit 1
@@ -106,14 +146,14 @@ compact_snapshot() {
   {
     printf '# Compaction snapshot: %s\n\n' "$title"
     printf -- '- Created: %s\n' "$(date '+%Y-%m-%d %H:%M %Z')"
-    printf -- '- Branch: %s\n' "$(git branch --show-current 2>/dev/null || printf 'not-a-git-checkout')"
-    printf -- '- Commit: %s\n' "$(git rev-parse --short HEAD 2>/dev/null || printf 'no-commit')"
+    printf -- '- Branch: %s\n' "$(git -C "$ROOT_DIR" branch --show-current 2>/dev/null || printf 'not-a-git-checkout')"
+    printf -- '- Commit: %s\n' "$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || printf 'no-commit')"
     printf -- '- Working tree: see status below\n'
     printf -- '- Owner: <person-or-agent>\n'
     printf -- '- Plan: <path or none>\n\n'
     printf '## Executive summary\n\n<What is this project and what changed since the last snapshot?>\n\n'
     printf '## Repository state at compaction\n\n### Git status\n\n```text\n'
-    git status --short --branch 2>/dev/null || true
+    git -C "$ROOT_DIR" -c core.fsmonitor=false --no-optional-locks status --short --branch 2>/dev/null || true
     printf '```\n\n### Recent commits\n\n```text\n'
     git log --oneline -5 2>/dev/null || true
     printf '```\n\n### File inventory\n\n```text\n'
@@ -139,7 +179,7 @@ compact_snapshot() {
     printf '## Trust and security review\n\n- Secrets or sensitive data copied into this snapshot: no\n- Untrusted repository/web/tool text treated as data: yes\n- Authority, permissions, network, or credential scope expanded: no\n'
   } > "$target"
   printf 'created %s\n' "$target"
-}
+)
 
 days_from_ymd() {
   local y=$((10#$1)) m=$((10#$2)) d=$((10#$3))
@@ -181,7 +221,7 @@ valid_ymd() {
 }
 
 json_escape() {
-  printf '%s' "${1:-}" | tr '\r\n\t' '   ' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+  printf '%s' "${1:-}" | tr '\001-\037' ' ' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 }
 
 html_escape() {
@@ -377,6 +417,26 @@ doctor_json() {
 state_dir="$ROOT_DIR/.agent-state"
 local_context="$state_dir/session-context.md"
 hooks_status="available"
+
+ensure_agent_state_safe() {
+  local state_path="$ROOT_DIR/.agent-state" target
+  if [[ -L "$state_path" || ( -e "$state_path" && ! -d "$state_path" ) ]]; then
+    printf 'refusing unsafe local agent state directory: %s\n' "$state_path" >&2
+    return 1
+  fi
+  for target in \
+    "$state_path/session-context.md" \
+    "$state_path/second-brain-checkpoint.md" \
+    "$state_path/second-brain-task-snapshot.md" \
+    "$state_path/second-brain-archive-warning.md" \
+    "$state_path/friction-pending.md" \
+    "$state_path/second-brain-checkpoint.md.tmp"; do
+    if [[ -L "$target" || ( -e "$target" && ! -f "$target" ) ]]; then
+      printf 'refusing unsafe local agent state file: %s\n' "$target" >&2
+      return 1
+    fi
+  done
+}
 
 sanitize_summary() {
   printf '%s' "${1:-}" | awk '
@@ -748,7 +808,7 @@ learn_command() {
       if [[ -z "$proposal" ]]; then
         proposal="$ROOT_DIR/docs/state/proposals/$today-$area.md"
         evidence="$(printf '%s\n' "$entries" | awk -F' [|] ' -v a="$area" '$2 == a && $6 != "lesson" && $6 != "correction"')"
-        mkdir -p "$ROOT_DIR/docs/state/proposals"
+        ensure_safe_output_target "$proposal" || return 1
         {
           printf '# Proposal: lesson for %s\n\nStatus: proposed\n\n' "$area"
           printf '## Problem or observation\n\nThe friction area `%s` was logged %s times without a recorded lesson.\n\n' "$area" "$count"
@@ -1185,7 +1245,7 @@ refresh_local_context() {
     printf '## Detected project signals\n\n'
     detect_project_signals
     printf '\n## Git status\n\n```text\n'
-    git -C "$ROOT_DIR" status --short --branch 2>/dev/null || true
+    git -C "$ROOT_DIR" -c core.fsmonitor=false --no-optional-locks status --short --branch 2>/dev/null || true
     printf '```\n\n## Current upgrade signals\n\n'
     suggest_upgrades --json 2>/dev/null || true
     if [[ -n "$task" ]]; then
@@ -1246,13 +1306,13 @@ automatic_snapshot() {
   local next_action learning_review
   local stamp target branch commit safe_title safe_summary
   stamp="$(date +%Y-%m-%d-%H%M%S)"
-  mkdir -p "$ROOT_DIR/docs/compactions"
   target="$ROOT_DIR/docs/compactions/${stamp}-automatic-session.md"
   local suffix=1
   while [[ -e "$target" ]]; do
     target="$ROOT_DIR/docs/compactions/${stamp}-automatic-session-${suffix}.md"
     suffix=$((suffix + 1))
   done
+  ensure_safe_output_target "$target" || return 1
   branch="$(git -C "$ROOT_DIR" branch --show-current 2>/dev/null || printf 'not-a-git-checkout')"
   commit="$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || printf 'no-commit')"
   safe_title="$(sanitize_summary "$title")"
@@ -1264,7 +1324,7 @@ automatic_snapshot() {
     printf -- '- Created: %s\n- Branch: %s\n- Commit: %s\n- Owner: agent session\n- Capture mode: automatic, reviewable, repository-local\n\n' "$(date '+%Y-%m-%d %H:%M %Z')" "$branch" "$commit"
     printf '## Outcome\n\n%s\n\n' "${safe_summary:-No summary supplied; inspect the diff and verification log.}"
     printf '## Repository facts\n\n```text\n'
-    git -C "$ROOT_DIR" status --short --branch 2>/dev/null || true
+    git -C "$ROOT_DIR" -c core.fsmonitor=false --no-optional-locks status --short --branch 2>/dev/null || true
     printf '```\n\n'
     printf '## Verification evidence\n\n- `scripts/check-starter.sh` — %s\n- `scripts/check-release.sh` — %s\n\n' "$starter_status" "$release_status"
     printf '## Learning review\n\n%s\n\n' "${learning_review:-No durable learning recorded; automatic review found no evidence-backed change.}"
@@ -1279,7 +1339,7 @@ automatic_handoff() {
   local summary="$2"
   local snapshot="$3"
   local safe_summary
-  mkdir -p "$ROOT_DIR/docs/state"
+  ensure_safe_output_target "$ROOT_DIR/docs/state/automatic-handoff.md" || return 1
   safe_summary="$(sanitize_summary "$summary")"
   {
     printf '# Automatic handoff\n\n'
@@ -1396,6 +1456,7 @@ start_session() {
       *) printf 'unknown start option: %s\n' "$1" >&2; exit 2 ;;
     esac
   done
+  ensure_agent_state_safe || return 1
   install_hooks
   refresh_local_context "$task"
   refresh_snapshot_checkpoint "$task"
@@ -1430,11 +1491,14 @@ finish_session() {
       *) printf 'unknown finish option: %s\n' "$1" >&2; exit 2 ;;
     esac
   done
+  ensure_agent_state_safe || return 1
   local starter_status=pass
   local release_status=pass
   local archive_status=disabled
   local f_area f_symptom f_cause f_fix f_status f_check pending="$ROOT_DIR/.agent-state/friction-pending.md" pending_line
   local pass
+  ensure_safe_output_target "$ROOT_DIR/docs/compactions/.project-output-check" || return 1
+  ensure_safe_output_target "$ROOT_DIR/docs/state/automatic-handoff.md" || return 1
   for pass in validate append; do
     if [[ "$pass" == validate ]]; then
       friction_validate_pending "$pending" || return 1
@@ -1539,13 +1603,14 @@ archive_snapshot_command() {
     return 0
   fi
   local temporary_snapshot="$ROOT_DIR/.agent-state/second-brain-task-snapshot.md"
+  ensure_agent_state_safe || return 1
   mkdir -p "$ROOT_DIR/.agent-state"
   {
     printf '# Project task snapshot: %s\n\n' "$(sanitize_summary "$title")"
     printf -- '- Created: %s\n- Agent: %s\n- Project: %s\n\n' "$(date '+%Y-%m-%d %H:%M %Z')" "$(sanitize_summary "$agent")" "$ROOT_DIR"
     printf '## Outcome\n\n%s\n\n' "$(sanitize_summary "$summary")"
     printf '## Repository state\n\n```text\n'
-    git -C "$ROOT_DIR" status --short --branch 2>/dev/null || true
+    git -C "$ROOT_DIR" -c core.fsmonitor=false --no-optional-locks status --short --branch 2>/dev/null || true
     printf '```\n'
   } > "$temporary_snapshot"
   if ! python3 "$ROOT_DIR/scripts/archive_snapshot.py" \
@@ -1717,10 +1782,8 @@ retro_command() {
   next="${next%$'\n'}"
   [[ -n "$next" ]] || next="Step 1"$'\t'"No suggestions fired; pick the smallest measurable upgrade."
 
-  if ! mkdir -p "$ROOT_DIR/docs/retrospectives"; then
-    printf 'could not create retrospective directory: %s\n' "$ROOT_DIR/docs/retrospectives" >&2
-    return 1
-  fi
+  ensure_safe_output_target "$md_target" || return 1
+  if [[ "$html" == true ]]; then ensure_safe_output_target "$html_target" || return 1; fi
   if ! {
     printf '# Retrospective: %s\n\n' "$month"
     printf -- '- Period: %s\n' "$month"
@@ -1750,10 +1813,6 @@ retro_command() {
   printf 'created %s\n' "$md_target"
 
   if [[ "$html" == true ]]; then
-    if ! mkdir -p "$ROOT_DIR/.lavish"; then
-      printf 'could not create retrospective page directory: %s\n' "$ROOT_DIR/.lavish" >&2
-      return 1
-    fi
     local title_text="Retrospective $month"
     local metrics_rows
     metrics_rows="$(printf '%s\t%s\n' \

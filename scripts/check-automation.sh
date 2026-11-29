@@ -246,6 +246,64 @@ for secret in "$aws_session_key" "$github_pat" "$slack_token" "$api_key" "$priva
     break
   fi
 done
+
+# Repository status helpers must not execute a contributor-configured fsmonitor
+# command merely to prepare the session context.
+fsmonitor_marker="$fixture_dir/fsmonitor-was-run"
+fsmonitor_hook="$fixture_dir/fsmonitor-hook.sh"
+cat > "$fsmonitor_hook" <<EOF
+#!/usr/bin/env bash
+printf 'executed\n' >> "$fsmonitor_marker"
+printf 'token\0'
+EOF
+chmod +x "$fsmonitor_hook"
+git -C "$project_fixture" config --local core.fsmonitor "$fsmonitor_hook"
+GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$test_git_config" \
+  "$project_fixture/scripts/project" start --task 'fsmonitor safety fixture' >/dev/null 2>&1 || {
+    printf 'CLI start failed with a configured fsmonitor fixture.\n' >&2
+    failures=$((failures + 1))
+  }
+if [[ -e "$fsmonitor_marker" ]]; then
+  printf 'CLI start executed a repository-configured fsmonitor command.\n' >&2
+  failures=$((failures + 1))
+fi
+git -C "$project_fixture" config --local --unset core.fsmonitor
+
+# A symlinked local state directory must be rejected before Git hooks or any
+# project state can be changed.
+unsafe_state_fixture="$fixture_dir/unsafe-state-fixture"
+unsafe_state_external="$fixture_dir/unsafe-state-external"
+cp -R "$project_fixture" "$unsafe_state_fixture"
+rm -rf "$unsafe_state_fixture/.agent-state"
+mkdir -p "$unsafe_state_external"
+printf 'external session sentinel\n' > "$unsafe_state_external/session-context.md"
+ln -s "$unsafe_state_external" "$unsafe_state_fixture/.agent-state"
+git -C "$unsafe_state_fixture" config --local --unset core.hooksPath
+if GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$test_git_config" \
+  "$unsafe_state_fixture/scripts/project" start --task 'symlink state fixture' >"$fixture_dir/unsafe-state.out" 2>&1; then
+  printf 'CLI start accepted a symlinked local state directory.\n' >&2
+  failures=$((failures + 1))
+fi
+if [[ "$(cat "$unsafe_state_external/session-context.md")" != 'external session sentinel' ]] || \
+   git -C "$unsafe_state_fixture" config --local --get core.hooksPath >/dev/null 2>&1; then
+  printf 'CLI start changed an external state target or installed hooks before rejecting it.\n' >&2
+  failures=$((failures + 1))
+fi
+
+# Generated artifacts are written only under real repository directories.
+unsafe_output_external="$fixture_dir/unsafe-output-external"
+mkdir -p "$unsafe_output_external"
+printf 'external plan sentinel\n' > "$unsafe_output_external/sentinel.md"
+mv "$unsafe_state_fixture/docs/plans/active" "$fixture_dir/active-plans-saved"
+ln -s "$unsafe_output_external" "$unsafe_state_fixture/docs/plans/active"
+if "$unsafe_state_fixture/scripts/project" plan symlink-target 'Must stay in repo' >"$fixture_dir/unsafe-output.out" 2>&1; then
+  printf 'CLI plan followed a symlinked artifact directory.\n' >&2
+  failures=$((failures + 1))
+fi
+if [[ "$(cat "$unsafe_output_external/sentinel.md")" != 'external plan sentinel' || -e "$unsafe_output_external/symlink-target.md" ]]; then
+  printf 'CLI plan changed an external path through a symlinked artifact directory.\n' >&2
+  failures=$((failures + 1))
+fi
 cat > "$project_fixture/docs/compactions/2026-01-recallprobe.md" <<'EOF'
 # Recall probe record
 
@@ -1104,7 +1162,7 @@ if command -v python3 >/dev/null 2>&1; then
 elif ! grep -qF '"retrospective":null' <<<"$auto_retro_failure_output"; then
   auto_retro_failure_valid=false
 fi
-if [[ "$auto_retro_failure_valid" != true ]] || ! grep -qF 'could not create retrospective directory' "$auto_retro_failure_stderr"; then
+if [[ "$auto_retro_failure_valid" != true ]] || ! grep -qF 'refusing unsafe repository output directory' "$auto_retro_failure_stderr"; then
   printf 'CLI finish reported an unwritten retrospective as present.\n' >&2
   failures=$((failures + 1))
 fi

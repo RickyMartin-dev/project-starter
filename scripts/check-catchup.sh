@@ -57,6 +57,16 @@ if [[ "$before_status" != "$after_status" ]]; then
   exit 1
 fi
 
+control_base="$(cd "$fixture_root" && pwd -P)"
+control_target="$control_base/target"$'\001'"control"
+mkdir -p "$control_target"
+control_output="$("$ROOT_DIR/scripts/project" catchup --target "$control_target" --json)"
+clean_control_target="$(printf '%s' "$control_target" | tr '\001' ' ')"
+if [[ "$control_output" == *$'\001'* || "$control_output" != *"\"target\":\"$clean_control_target\""* ]]; then
+  printf 'catchup JSON did not safely normalize a control character in the target path.\n' >&2
+  exit 1
+fi
+
 subdirectory_output="$("$ROOT_DIR/scripts/project" catchup --target "$target/packages/api" --json)"
 if [[ "$subdirectory_output" != *'"instructionFiles":["AGENTS.md"]'* || "$subdirectory_output" != *'"projectManifestsAndTaskFiles":[]'* ]]; then
   printf 'catchup inventory did not stay scoped to a target subdirectory.\nObserved: %s\n' "$subdirectory_output" >&2

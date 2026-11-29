@@ -21,9 +21,11 @@ This starter is deliberately conservative. Agentic tools can read repository con
 
 ## Secret scan allowlist
 
-`.agentic/secret-scan-ignore` lists globs, one per line with a reason comment, for downloaded binaries whose bytes can match credential patterns by chance and intentionally ignored reference checkouts that are not project source. Content scanning skips a listed path only when Git confirms it is ignored; tracked or unignored matches fail, so the allowlist cannot hide committed files. Filename scanning and filesystem fallback skip the exact `resources/hermes-agent` checkout only when it is a real directory (not a file or symlink) that is allowlisted, ignored, and untracked; any other file at that path is scanned normally. Without a Git repository nothing is skipped. Review every new entry like a policy change.
+`.agentic/secret-scan-ignore` lists globs, one per line with a reason comment, for downloaded binaries whose bytes can match credential patterns by chance and intentionally ignored reference checkouts that are not project source. Content scanning skips a listed path only when Git confirms it is ignored; tracked or unignored matches fail, so the allowlist cannot hide committed files. Filename scanning and filesystem fallback skip the exact `resources/hermes-agent` checkout only when it is a real directory (not a file or symlink) that is allowlisted, ignored, and untracked; any other file at that path is scanned normally. Without a Git repository, no allowlisted path is skipped; `.codex/`, `.agent-state/`, and generated build trees remain local-state exclusions. Review every new entry like a policy change.
 
-The filename scan checks sensitive-looking names in `.codex/`, `.agent-state/`, and generated trees such as `node_modules/`, `dist/`, `build/`, and `coverage/`; their contents are omitted from content scanning.
+The filename scan checks regular files and symlinks for sensitive-looking names, including under `.codex/`, `.agent-state/`, and generated trees such as `node_modules/`, `dist/`, `build/`, and `coverage/`. Content scanning includes tracked `.codex/` files because those are shared repository policy; untracked and ignored local `.codex/` state and `.agent-state/` contents stay excluded. Tracked symlinks are scanned as link text and are never followed to read their targets.
+
+Repository commands that inspect Git status disable the configured fsmonitor hook so opening a repository does not execute a contributor-selected helper. Commands that write local state or generated project artifacts reject symlinked output directories and files before writing.
 
 ## Prompt-injection test boundary
 

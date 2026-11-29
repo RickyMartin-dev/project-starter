@@ -8,7 +8,7 @@
   <title>Project Starter · Readiness review</title>
   <link rel="stylesheet" href="./agent-readiness-report-theme.css">
   <style>
-    .skip-link { position: absolute; z-index: 20; top: 8px; left: 8px; padding: 10px 14px; transform: translateY(-160%); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 2px 12px var(--shadow); }
+    .skip-link { position: absolute; z-index: 20; top: 8px; left: 8px; padding: 10px 14px; transform: translateY(-160%); border-radius: 6px; background: var(--surface); color: var(--text); box-shadow: 0 2px 12px var(--shadow); }
     .skip-link:focus { transform: translateY(0); }
     .report-nav .lv-nav-inner { min-height: 60px; gap: 18px; }
     .report-nav .lv-links { display: flex; min-width: 0; flex-wrap: wrap; justify-content: center; gap: 8px clamp(12px, 2cqi, 22px); }
@@ -18,14 +18,14 @@
     .report-hero { padding-block: clamp(56px, 9cqi, 100px) clamp(40px, 6cqi, 70px); }
     .report-hero .lv-title { max-width: 13ch; }
     .report-hero .lv-lede { max-width: 66ch; }
-    .report-meta { margin: 20px 0 0; color: var(--text-2); font-size: 14px; }
+    .report-meta { margin: 20px 0 0; color: var(--text-2); font-size: 13px; }
     .report-callout { margin-top: 34px; max-width: 78ch; }
     .report-section { padding-block: clamp(52px, 7cqi, 78px); }
     .report-section .lv-intro { max-width: 70ch; }
     .report-cols { --cols: 3; }
     .report-cols h3 { margin-bottom: 8px; }
     .report-cols p { margin: 0; color: var(--text-2); }
-    .report-cols a { font-size: 14px; }
+    .report-cols a { font-size: 13px; }
     .flow-figure { margin: 28px 0 0; padding: 20px 16px 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: inset 0 1px 0 var(--highlight), 0 10px 30px -24px var(--shadow); }
     .flow-figure .lv-diagram { width: 100%; }
     .flow-caption { margin: 12px 4px 0; color: var(--text-2); font-size: 13px; }
@@ -35,15 +35,15 @@
     .report-steps p { margin: 0; color: var(--text-2); }
     .code-block { overflow-x: auto; margin: 20px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--fill); color: var(--text); font: 14px/1.65 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
     .inline-path { font-family: var(--mono); font-size: 0.88em; }
-    .table-intro { margin: 30px 0 12px; color: var(--text-2); font-size: 14px; }
+    .table-intro { margin: 30px 0 12px; color: var(--text-2); font-size: 13px; }
     .lv-table { min-width: 760px; }
     .report-table td:first-child { min-width: 150px; }
     .report-table td code { white-space: normal; }
-    .status-word { display: inline-block; margin: 0 8px 6px 0; padding: 4px 9px; border-radius: 999px; background: var(--blue-tint); color: var(--blue); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .status-word { display: inline-block; margin: 0 8px 6px 0; padding: 4px 9px; border-radius: 999px; background: var(--blue-tint); color: var(--blue); font-size: 13px; font-weight: 600; white-space: nowrap; }
     .status-watch { background: var(--fill); color: var(--text-2); }
     .review-note { max-width: 78ch; margin-top: 24px; }
     .source-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 32px; margin: 30px 0 0; padding: 0; list-style: none; }
-    .source-list li { min-width: 0; padding: 14px 0 0; border-top: 1px solid var(--line); color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+    .source-list li { min-width: 0; padding: 14px 0 0; border-top: 1px solid var(--line); color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
     .source-list a { color: var(--text); font-weight: 500; }
     .gap-group { margin-top: 42px; }
     .gap-group h3 { margin-bottom: 10px; }
@@ -73,7 +73,7 @@
       .report-nav .lv-brand { max-width: 190px; }
       .report-nav .lv-theme > * { padding: 6px 8px; }
       .source-list { grid-template-columns: minmax(0, 1fr); }
-      .code-block { font-size: 12px; padding: 16px; }
+      .code-block { font-size: 13px; padding: 16px; }
       .flow-alt { margin-left: 4px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -110,14 +110,14 @@
         <div>
           <h1 class="lv-title" id="hero-title">Project Starter · Readiness review</h1>
           <p class="lv-lede">A low-setup, repository-local workbench that helps coding agents understand a project, do verifiable work, retain useful context, and improve their project-specific guidance over time.</p>
-          <p class="report-meta">Repository source review · current main baseline a74d15f plus this task's changes · 2026-11-28</p>
+          <p class="report-meta">Repository source review · current branch · 2026-11-28</p>
           <ul class="lv-chips" aria-label="Project characteristics">
             <li>Bash + Git</li>
             <li>Local, reviewable memory</li>
             <li>Human-reviewed improvement</li>
             <li>No service or model training</li>
           </ul>
-          <p class="lv-note report-callout"><strong>Readout:</strong> Recent changes close the missing existing-project catch-up path, add a 30-day self-review signal, and verify that older same-history checkouts work without Hermes. This update adds a project-aware skill-gap review and an optional user feedback check-in. These workflows improve the context and process around a model; they do not change the model or prove better task outcomes yet.</p>
+          <p class="lv-note report-callout"><strong>Readout:</strong> This hardening pass closes gaps in tracked agent-config scanning, symlink-safe local writes, Git status hook execution, and archive input and vault-path handling. The full starter and release gates pass. The larger readiness limits remain: real adopter integration and measurable agent-quality or token-cost results have not been established.</p>
         </div>
       </header>
 
@@ -299,6 +299,7 @@ git pull --ff-only origin main
               <li>Read-only catch-up fixtures, freshness boundary cases, and cross-provider prompt/eval contracts.</li>
               <li>Separate project-logic and framework-review freshness fixtures; `update-repo` routes to Codex, Claude Code, and Cursor skill surfaces.</li>
               <li>Starter and release gates; pre-Hermes fast-forward simulation without a local Hermes checkout.</li>
+              <li>Security fixtures for tracked provider config, symlink escapes, fsmonitor hooks, hostile paths, and bounded archive input.</li>
             </ul>
           </div>
           <div>
@@ -345,6 +346,7 @@ git pull --ff-only origin main
             <table class="lv-table report-table">
               <thead><tr><th scope="col">Earlier gap</th><th scope="col">Current state</th><th scope="col">Remaining limit</th></tr></thead>
               <tbody>
+                <tr><td>Security checks skipped tracked Codex configuration and repository tools could trust filesystem or Git hooks</td><td><span class="status-word">Hardened</span> Tracked `.codex/` content is scanned, symlink paths are rejected or inspected as link text, Git status disables fsmonitor, archive roots and outputs reject symlink escapes, and hook input is bounded. See <a href="../docs/security.md">security boundaries</a> and the <a href="../scripts/check-hardening-fixtures.sh">hardening fixtures</a>.</td><td>The local checks cover repository-tool boundaries; adopting projects still need application-specific security review and live client smoke tests.</td></tr>
                 <tr><td>Existing-project setup was only described as copying or merging</td><td><span class="status-word">Addressed</span> A bounded, read-only catch-up command and shared Codex/Claude/Cursor workflow now map instructions, harnesses, quality surfaces, hooks, and project docs before integration.</td><td>There is still no one-command overlay. Target files are read by the agent in a later step and selected changes remain reviewable.</td></tr>
                 <tr><td>Project improvement had no recurring agent/model freshness signal</td><td><span class="status-word">Addressed</span> A 30-day dated-review signal is visible at task start and in the weekly GitHub summary; the shared workflow is available to all three providers.</td><td>The signal is passive and only runs a review when an interactive agent takes it up. It does not monitor every change live.</td></tr>
                 <tr><td>Framework releases and new coding agents were not tracked independently</td><td><span class="status-word">Addressed</span> A shared <code>/update-repo</code> skill compares official changes with checked-in adapters, writes dated reports, and has its own 30-day signal plus a bounded 90-day ecosystem discovery.</td><td>It reviews updates only when an agent acts on the reminder or the user runs it; it does not promise support for every framework or monitor vendors continuously.</td></tr>
