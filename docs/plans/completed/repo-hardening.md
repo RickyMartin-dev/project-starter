@@ -2,7 +2,7 @@
 
 - Owner: Codex
 - Created: 2026-11-28
-- Status: active
+- Status: complete
 - Scope: Close evidence-backed shell, Git, path, archival, and agent-onboarding safety gaps without changing the starter's low-setup workflow.
 
 ## Goal
@@ -29,7 +29,7 @@ Make repository commands safe around contributor-controlled Git configuration, s
 - [x] Guard Git status, local state, generated outputs, archive writes, and hook input, including symlinks hidden by `..` path components.
 - [x] Add focused regression fixtures and update security guidance.
 - [x] Run the final project and release gates, review the final diff, and finish the task snapshot.
-- [ ] Push the verified changes and confirm `main` is current.
+- [x] Push the verified changes and confirm `main` is current.
 
 ## Acceptance criteria
 
@@ -39,7 +39,7 @@ Make repository commands safe around contributor-controlled Git configuration, s
 - [x] Catch-up JSON normalizes control characters and archive hook input has a fixed size bound.
 - [x] Archive-root checks preserve path components until symlinks are checked, normalize only macOS `/tmp` and `/var` aliases, and guard warning-marker deletion after success.
 - [x] All documented local checks pass.
-- [ ] The final pushed branch is current.
+- [x] The final pushed branch is current at `d244cd7`.
 
 ## Verification
 

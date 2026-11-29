@@ -2,10 +2,10 @@
 
 ## Status
 
-In progress: full repository hardening and release readiness for the Project Starter agent harness.
+Complete: full repository hardening and release readiness for the Project Starter agent harness.
 
 - Owner: Codex
-- Plan: `docs/plans/active/repo-hardening.md`
+- Plan: `docs/plans/completed/repo-hardening.md`
 
 ## Decisions
 
@@ -31,4 +31,4 @@ In progress: full repository hardening and release readiness for the Project Sta
 
 ## Open work
 
-- Commit and push the reviewed changes to `main`, then mark the plan and task records complete.
+- No implementation work remains. Commit `d244cd7` is pushed to `main`; begin new projects with `./scripts/project start` or existing-project adoption with `./scripts/project catchup --target PATH` followed by `prompts/catchup.md`.
