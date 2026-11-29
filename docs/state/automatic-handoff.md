@@ -1,12 +1,12 @@
 # Automatic handoff
 
-- Updated: 2026-11-28 18:58 EST
-- Snapshot: `docs/compactions/2026-11-28-185844-automatic-session.md`
+- Updated: 2026-11-28 19:09 EST
+- Snapshot: `docs/compactions/2026-11-28-190932-automatic-session.md`
 - Mode: machine-generated, repository-local
 
 ## Latest outcome
 
-Added a low-token update-repo framework compatibility skill, independent freshness signal, dynamic provider discovery, source report, and onboarding docs
+Added bounded /update-repo framework compatibility workflow and pushed as f60f5f1
 
 ## Resume path
 

@@ -2,10 +2,10 @@
 
 ## Status
 
-Implementation, review, repository checks, and the required task snapshot archive are complete; committing and pushing the reviewed tree to `main` remain.
+Complete: framework compatibility review workflow implemented, verified, committed, and pushed to `origin/main` as `f60f5f1`.
 
 - Owner: Codex
-- Plan: [`docs/plans/active/agent-framework-updates.md`](../plans/active/agent-framework-updates.md)
+- Plan: [`docs/plans/completed/agent-framework-updates.md`](../plans/completed/agent-framework-updates.md)
 
 ## Decisions
 
@@ -24,12 +24,13 @@ Implementation, review, repository checks, and the required task snapshot archiv
 - Full `./scripts/project check` and `./scripts/project release-check` passed; shell syntax and `git diff --check` passed. Both skill frontmatters passed Ruby YAML parsing.
 - Skill Creator validator could not run because Python PyYAML is unavailable. `claude plugin validate` is for plugin packages, not this standalone skill.
 - `./scripts/project finish` passed and confirmed the archive saved at `raw/project-snapshots/projectstarter-c3c767d8/2026-11-28T235844Z-codex-task.md`; no archive-warning file was present.
+- Commit hook and push hook both passed the full release checks; `main` and `origin/main` are aligned at `f60f5f1`.
+- Final `project finish` passed its local gates and wrote the repository handoff, but the post-push archive attempt and its retry were blocked by filesystem permission on the external vault lock. The earlier task snapshot is saved; `.agent-state/second-brain-archive-warning.md` records the failed refresh.
 
-## Open work and next action
+## Open work
 
-- Stage and commit the reviewed changes, push all latest work to `origin/main`, and confirm the remote head.
-- Run `project finish` with the configured second-brain archive, confirm the archive result, and check for an archive-warning file before completion.
+- No implementation or release work remains. Re-run `/update-repo` when its signal is due or when a relevant framework change needs review.
 
 ## Preserved earlier work
 
-The current uncommitted tree also contains the preceding readiness-report, cramped-padding triage, and project-logic feedback updates. Preserve and include those requested latest changes in the final review and push.
+This commit also includes the preceding readiness-report, cramped-padding triage, and project-logic feedback updates that were already in the working tree and explicitly requested for the latest push.
