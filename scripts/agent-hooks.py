@@ -302,6 +302,8 @@ def _capture_model_request(provider: str, event: dict[str, Any]) -> None:
 
 
 def _close_turn(provider: str, event: dict[str, Any], status: str) -> None:
+    if not _metrics_enabled():
+        return
     turn = _turn_key(event)
     if not turn:
         return
@@ -366,18 +368,15 @@ def _summarize() -> dict[str, Any]:
                     item[field] = row[field]
         elif row.get("event") == "assessment":
             item["assessment"] = {field: row[field] for field in ("outcome", "process", "cleanliness", "rating") if field in row}
-    ordered = sorted(turns.values(), key=lambda item: item.get("at", ""), reverse=True)
-    # Preserve recency from first-seen event without retaining any message data.
-    first_seen: dict[str, str] = {}
     for row in events:
-        if isinstance(row.get("turn"), str):
-            first_seen.setdefault(row["turn"], str(row.get("at", "")))
-    ordered.sort(key=lambda item: first_seen.get(item["turn"], ""), reverse=True)
+        key = row.get("turn")
+        if isinstance(key, str):
+            turns[key].setdefault("at", str(row.get("at", "")))
+    ordered = sorted(turns.values(), key=lambda item: item["at"], reverse=True)
     total_tokens: dict[str, int] = {}
     for item in ordered:
         for name, count in item["tokens"].items():
             total_tokens[name] = total_tokens.get(name, 0) + count
-        item["at"] = first_seen.get(item["turn"], "")
     return {"schemaVersion": 1, "turnCount": len(ordered), "eventCount": len(events), "tokenTotals": total_tokens, "turns": ordered[:20], "storage": ".agent-state/metrics/events.jsonl", "privacy": "No prompts, transcript paths, file paths, diffs, or assistant text are stored."}
 
 
@@ -391,8 +390,7 @@ def _annotate(args: argparse.Namespace) -> int:
     if not re.fullmatch(r"[a-f0-9]{16}", turn):
         print("turn key must be 'latest' or a 16-character key from project metrics", file=sys.stderr)
         return 2
-    known_turns = {item["turn"] for item in _summarize()["turns"]}
-    if turn not in known_turns:
+    if turn not in {item["turn"] for item in turns}:
         print("turn key was not found in the last 20 measured turns", file=sys.stderr)
         return 2
     row: dict[str, Any] = {"schemaVersion": 1, "at": _timestamp(), "provider": "local-review", "event": "assessment", "turn": turn, "outcome": args.outcome, "process": args.process, "cleanliness": args.cleanliness}

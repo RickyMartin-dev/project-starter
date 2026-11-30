@@ -128,6 +128,10 @@ def run() -> None:
         count_before = len(HOOKS._read_metrics())
         output = call_hook("claude", "prompt", {"prompt": "another substantive request", "turn_id": "second-turn"})
         assert "prior test evidence" in output and len(HOOKS._read_metrics()) == count_before
+        call_hook("codex", "model", {"turn_id": "second-turn", "model": "codex-test-model", "token_usage": {"input_tokens": 5}})
+        assert json.loads(call_hook("codex", "stop", {"turn_id": "second-turn"})) == {"continue": True}
+        call_hook("codex", "interrupt", {"turn_id": "second-turn"})
+        assert len(HOOKS._read_metrics()) == count_before
 
         # A symlinked event file cannot redirect hook writes outside local state.
         outside = root / "outside.jsonl"
