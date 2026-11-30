@@ -1,12 +1,12 @@
 # Automatic handoff
 
-- Updated: 2026-11-29 00:08 EST
-- Snapshot: `docs/compactions/2026-11-29-000821-automatic-session.md`
+- Updated: 2026-11-30 10:53 EST
+- Snapshot: `docs/compactions/2026-11-30-105337-automatic-session.md`
 - Mode: machine-generated, repository-local
 
 ## Latest outcome
 
-Added trusted provider session-start orientation for Codex, Claude Code, and local Cursor, preserved existing hooks, and documented onboarding boundaries.
+Added bounded task orientation and private metrics, measured synthetic adopter inventory, automated provider checks and due review prompts, refreshed readiness reporting, and recorded remaining evidence limits.
 
 ## Resume path
 

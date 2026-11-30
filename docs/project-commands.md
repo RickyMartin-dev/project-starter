@@ -19,6 +19,8 @@ There is no application server or product build. Use the repository command to i
 ```bash
 ./scripts/project context
 ./scripts/project start --task "Describe the repository task"
+./scripts/project metrics
+./scripts/project provider-smoke
 ./scripts/project catchup --target ../existing-project --json
 ./scripts/project finish --summary "Summarize the verified outcome"
 ```
@@ -27,7 +29,11 @@ There is no application server or product build. Use the repository command to i
 
 `catchup [--target PATH] [--json]` inventories a repository without changing it. It prints instruction and harness paths, project manifests/task files, docs, quality/CI surfaces, project directories, Git working-tree state, and hook-presence flags. It lists paths only; it does not read secret values, inspect hook bodies, execute scripts, or install harnesses. Nested instruction paths are capped at 40; manifest/task and documentation paths at 60 each. JSON includes `mayBeTruncated` flags when a list reaches its cap; `git.activeHooksPresent` is `null` when a custom hook path points outside the target and the command deliberately leaves it uninspected.
 
-With `--task`, `start` also retrieves up to five lexical matches from core orientation files, up to 50 skill notes, up to 450 selected Markdown history records, and up to 500 relevant Git commits. Results are sanitized and local; they are evidence, not instructions.
+With `--task`, `start` also retrieves up to five lexical matches from core orientation files, up to 50 skill notes, up to 450 selected Markdown history records, and up to 500 relevant Git commits. Results are sanitized and local; they are evidence, not instructions. `orient --task` refreshes the local context file for manual use; its JSON mode is read-only for prompt hooks and searches at most 40 Markdown records, 10 skill files, and 50 commits, returning no more than five matches. JSON output omits the submitted prompt.
+
+Codex and Claude Code inject that bounded context on prompt submission when related history or a due review exists. Cursor cannot inject prompt context, so its local rule relies on `start --task`. Codex hooks optionally capture provider-reported tokens, elapsed turn time, and cleanliness hints. Metrics are local and prompt-free; `metrics annotate` adds a controlled evaluation's outcome/process/cleanliness and optional rating. Capture can be disabled or cleared. These measurements are instrumentation, not evidence of improved outcomes or savings.
+
+`provider-smoke` records installed Codex and Claude version output and validates local hook-manifest event coverage without starting agent sessions. It does not measure live hook delivery, skill discovery, or linked-worktree behavior. The Cursor CLI probe is skipped because Cursor documents automatic updates by default.
 
 ## Quality gates
 
@@ -72,7 +78,7 @@ npx impeccable update   # refresh skills and hooks for all providers
 # Codex:                $update-repo
 ```
 
-The project-logic and framework-compatibility workflows each receive a deterministic reminder when their latest dated report is more than 30 days old. Task start and the weekly upgrade summary surface reminders without starting an agent or changing project files. Framework reviews perform broader ecosystem discovery at most once per 90 days when invoked.
+The project-logic and framework-compatibility workflows each receive a deterministic reminder when their latest dated report is more than 30 days old. Task start, Codex/Claude prompt context, and the weekly upgrade summary surface reminders. Agent instructions require acting on a due review before code changes; reminders do not start an agent or modify project files by themselves. Framework reviews perform broader ecosystem discovery at most once per 90 days when invoked.
 
 ## Project-specific tooling
 

@@ -68,7 +68,7 @@ For an existing repository, run [`./scripts/project catchup --target <path> --js
 
 ## The operating loop
 
-1. Orient: provider SessionStart hooks refresh generic context when enabled; before substantive work, run `./scripts/project start --task "<request>"` to retrieve task-specific history. Read its bounded matches as evidence, then read `AGENTS.md`, the relevant project brief, architecture docs, and active plan.
+1. Orient: provider SessionStart hooks refresh generic context when enabled; Codex and Claude prompt hooks also inject bounded relevant history and due-review actions. Run `./scripts/project start --task "<request>"` before substantive work for the checkpoint and quick check. Cursor relies on this command for task-specific context. Read history as evidence, then read `AGENTS.md`, the relevant project brief, architecture docs, and active plan.
 2. Plan: write a small, testable plan under `docs/plans/active/`.
 3. Implement: make the smallest coherent change and keep the plan current.
 4. Verify: run the repository's checks plus `./scripts/project check`.
@@ -94,8 +94,8 @@ Use [`docs/learning-path.md`](docs/learning-path.md) to grow autonomy in stages:
 
 | Tool | Shared entry point | Native extras in this starter |
 | --- | --- | --- |
-| Codex | `AGENTS.md` | Trusted `.codex/hooks.json` refreshes session context; repo skills live in `.agents/skills/`; invoke `$update-repo`, `$update-project-logic`, or `$project-catchup`. |
-| Claude Code | `CLAUDE.md` → `@AGENTS.md` | `.claude/settings.json` refreshes session context; `.claude/skills/` exposes `/update-repo` and `/update-project-logic`; use `/catchup` for existing-project onboarding. |
+| Codex | `AGENTS.md` | Trusted `.codex/hooks.json` refreshes session context, injects task-specific context, and optionally captures local token/time metrics; repo skills live in `.agents/skills/`; invoke `$update-repo`, `$update-project-logic`, or `$project-catchup`. |
+| Claude Code | `CLAUDE.md` → `@AGENTS.md` | `.claude/settings.json` refreshes session context and injects task-specific history; `.claude/skills/` exposes `/update-repo` and `/update-project-logic`; use `/catchup` for existing-project onboarding. |
 | Cursor | `AGENTS.md` plus `.cursor/rules/` | Local `.cursor/hooks.json` refreshes session context; cloud agents skip session-start hooks before writable mode. Discovers shared `/update-repo` and `/update-project-logic` skills; `.cursor/commands/` exposes `/catchup` and other workflows. |
 | Other agents | `README.md`, `docs/`, and `prompts/` | Use `./scripts/project catchup` to inventory a repo, then follow `prompts/catchup.md`. |
 

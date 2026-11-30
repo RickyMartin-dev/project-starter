@@ -55,7 +55,9 @@ AGENTS.md and provider adapters
 
 ## State and side effects
 
-- Codex, Claude Code, and local Cursor session hooks call `scripts/agent-session-start.sh` to refresh generic ignored context before the new request. The shared agent contract then calls `start --task` for bounded task-specific history; Cursor cloud startup falls back to repository instructions.
+- Codex, Claude Code, and local Cursor session hooks call `scripts/agent-session-start.sh` to refresh generic ignored context. Codex and Claude `UserPromptSubmit` hooks call a separate, read-only bounded `orient` path and inject related history and due-review actions when relevant; Cursor relies on `start --task` because its prompt hook cannot inject context. Cursor cloud startup falls back to repository instructions.
+- Codex request/turn hooks optionally record prompt-free token, duration, Git status-count, and diff-check observations in ignored `.agent-state/metrics/`. Metrics are bounded, locally clearable/disableable, and do not by themselves show task-quality or cost improvement.
+- `provider-smoke` runs version-only checks for installed Codex and Claude clients and validates local hook manifests. It does not authenticate, start an agent, or claim live runtime coverage; it skips Cursor CLI to avoid its documented automatic update behavior.
 - `start --task` refreshes ignored `.agent-state/` files, detects common stack signals, retrieves up to five sanitized matches from Git and selected canonical Markdown, runs a quick file/syntax/whitespace check, and configures `.githooks` only when there is no custom `core.hooksPath` or active native hook.
 - `catchup --target` is a read-only pre-adoption inventory. It lists tracked and non-ignored instruction, harness, manifest, and documentation paths plus Git/hook state; it does not read file contents or execute project code. Lists have explicit caps and report when a cap may have been reached.
 - `check` runs file, instruction-surface, shell-syntax, whitespace, security, archive, and contract checks. `release-check` also includes untracked-file whitespace.
