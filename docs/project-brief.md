@@ -37,7 +37,7 @@ This file describes the Project Starter repository. Projects created from it sho
 
 ## Constraints
 
-- Runtime/platform: Bash, Git, and standard command-line tools; there is no application runtime. Python 3 is needed only for the optional snapshot archive.
+- Runtime/platform: Bash, Git, and standard command-line tools; there is no application runtime. Python 3 is optional (see [`docs/project-commands.md`](project-commands.md#environment)).
 - Data/privacy constraints: project memory stays in Git by default. The optional archive is local and opt-in; never store credentials, customer data, or raw transcripts.
 - Availability/performance constraints: no application service or uptime target. Local checks should remain deterministic and work without network access.
 

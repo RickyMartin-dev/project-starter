@@ -10,7 +10,8 @@ For existing-project adoption, start with the read-only catch-up inventory and t
 - Dependency install: none.
 - Required local services: none.
 - Required environment variables: none.
-- Optional shared snapshot archive: set `PROJECT_SNAPSHOT_ARCHIVE_ROOT` to a local vault root. Python 3 is required only when this feature is enabled.
+- Optional shared snapshot archive: set `PROJECT_SNAPSHOT_ARCHIVE_ROOT` to a local vault root.
+- Optional Python 3: required only for the shared snapshot archive, prompt-submit and metrics hooks, `metrics`, `provider-smoke`, and synthetic onboarding measurement. Hooks fail open without it.
 
 ## Development
 
