@@ -8,6 +8,11 @@
   "startCommand": "./scripts/project start --task <request>",
   "sessionStartHelper": "scripts/agent-session-start.sh",
   "automaticSessionStartProviders": "Codex, Claude Code, and local Cursor sessions; provider hooks must be enabled and trusted",
+  "taskOrientationHelper": "scripts/agent-hooks.py",
+  "taskOrientationProviders": "Codex and Claude Code prompt-submit hooks; Cursor uses start --task because prompt context injection is unsupported",
+  "localAgentMetrics": "Codex model request and turn timing only; local, prompt-free, bounded, opt-out enabled",
+  "providerSmokeCommand": "./scripts/project provider-smoke",
+  "onboardingBenchmark": "scripts/benchmark-onboarding.py",
   "catchupCommand": "./scripts/project catchup [--target PATH] [--json]",
   "catchupPrompt": "prompts/catchup.md",
   "codexCatchupSkill": ".agents/skills/project-catchup/SKILL.md",
@@ -111,7 +116,9 @@
     ".cursor/agents/",
     ".cursor/hooks.json",
     ".codex/hooks.json",
-    "scripts/agent-session-start.sh"
+    "scripts/agent-session-start.sh",
+    "scripts/agent-hook-run.sh",
+    "scripts/agent-hooks.py"
   ],
   "durableState": "docs/state/",
   "mutableProjectFiles": [

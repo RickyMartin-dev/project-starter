@@ -2,6 +2,10 @@
 
 All notable changes to this starter are recorded here.
 
+## 2026-11-30
+
+- Added bounded task-aware prompt context, optional private Codex task metrics, synthetic existing-repo onboarding measurements, provider version probes, and automated due-review actions. Updated the readiness report with measured results and explicit empirical limits; Impeccable refresh remains deferred pending a locally verified full package.
+
 ## 2026-11-29
 
 - Added local provider session-start orientation for Codex, Claude Code, and Cursor, with one shared fail-open helper, provider-specific context output, task-aware fallback instructions, and additive existing-project guidance.

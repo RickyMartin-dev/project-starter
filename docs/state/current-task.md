@@ -2,28 +2,27 @@
 
 ## Status
 
-Complete: integrated Project Starter repos now refresh agent orientation automatically when a supported provider session opens.
+In progress: implementation, repository finish checks, and the shared snapshot archive are complete; review the branch and finish publishing the readiness-gap automation changes. No real adopter repo or background service was introduced.
 
 - Owner: Codex
-- Plan: `docs/plans/completed/auto-session-onboarding.md`
+- Plan: `docs/plans/active/readiness-gaps-automation.md`
 
 ## Decisions
 
-- Provider SessionStart hooks refresh generic context; the agent still runs task-aware start after the request arrives.
-- Hook startup is additive, bounded, and fail-open; no prompt or transcript data is read.
-- Existing projects stay untouched until a one-time, explicit onboarding integration.
+- Codex and Claude prompt-submit hooks inject bounded task history and due-review actions; Cursor falls back to `start --task`.
+- Codex-only metrics are local, bounded, and prompt-free; no quality or token savings claims without matched-task evidence.
+- Synthetic onboarding evidence measures inventory only; real project integration and owner-review time remain unmeasured.
+- Keep the Impeccable refresh deferred until the matching upstream engine artifact is available and verified.
 
 ## Completed work and verification
 
-- Added a provider-neutral session-start helper and hooks for Codex, Claude Code, and local Cursor.
-- Preserved existing Impeccable hooks and added fail-open tests for the provider response shapes.
-- Updated automation and adoption documentation, provider capability inventory, architecture, manifest, README, and readiness report.
-- Initial full check exposed a hardening-fixture copy omission; the fixture now includes the new helper.
-- `python3 -m json.tool` validated all provider hook manifests; `git diff --check` passed.
-- `./scripts/project check` and the final `./scripts/project release-check` passed, including automation, presentation, design, hardening, and catch-up fixtures.
-- The report identifies that live provider-runtime and real-adopter smoke tests remain unverified; no outcome or token-cost gains are claimed.
-- `./scripts/project finish` passed and generated the automatic snapshot and handoff; the required sanitized task snapshot was saved to the shared vault after the sandbox blocked the initial write.
+- Provider hooks, bounded task orientation, local Codex metrics, runtime smoke, synthetic onboarding benchmark, evaluation protocols, due-review actions, and report updates are implemented.
+- Passed focused hook privacy/fail-open fixtures, catch-up benchmark (including human-readable and JSON modes), automation fixture, shell syntax, JSON parsing, and installed provider version/config smoke. Codex 0.172.0 and Claude Code 2.1.332 were detected; no live sessions were launched.
+- `./scripts/project check` passed after the final metrics fixture and semantic provider-config checks. `./scripts/project finish` passed its starter and release checks and reported `Second-brain archive: saved`.
+- Latest synthetic inventory measured 338.45 ms; all six conflicts were identified, dirty state and file hashes preserved, no sensitive sentinel leaked, and no integration was applied.
+- The sanitized task snapshot was saved to `raw/project-snapshots/projectstarter-c3c767d8/2026-11-30T155337Z-codex-task.md`.
 
 ## Open work
 
-- No implementation or verification work remains.
+- Review the final diff and commit the task files on the validation branch.
+- Complete the validation workflow and authorized publishing path to `main`; then update this record.

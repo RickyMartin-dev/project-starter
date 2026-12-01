@@ -23,6 +23,18 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR}/scripts/agent-hook-run.sh\" claude prompt",
+            "timeout": 8,
+            "statusMessage": "Loading task-specific project context"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",

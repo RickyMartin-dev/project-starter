@@ -5,6 +5,8 @@ alwaysApply: true
 
 `AGENTS.md` is the shared source of truth for this repository. Read it first, then read only the relevant files in `docs/` and `prompts/`.
 
-When Cursor runs a local session, its `sessionStart` hook refreshes generic Project Starter context. Cloud agents may start in read-only mode and do not run that hook at true session start; follow `AGENTS.md` and run `./scripts/project start --task "<the user request>"` before substantive work.
+When Cursor runs a local session, its `sessionStart` hook refreshes generic Project Starter context. Cursor prompt-submit hooks cannot inject task-specific context, so follow `AGENTS.md` and run `./scripts/project start --task "<the user request>"` before substantive work. Cloud agents may start read-only and skip `sessionStart`; repository instructions remain the fallback.
+
+When session context marks `current-practice-review` or `framework-compatibility-review` due, run the matching `/update-project-logic` or `/update-repo` workflow before the first code change. These reviews are bounded and agent-run; there is no background agent or network service.
 
 Keep changes small and reviewable. Do not commit secrets or local state. Before reporting completion, run the commands in `docs/project-commands.md`, run `./scripts/project check` when the starter contract is touched, and inspect the diff.

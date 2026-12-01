@@ -34,6 +34,11 @@ for hook_event in '"SessionStart"' '"sessionStart"'; do
   fi
 done
 
+if [[ ! -x scripts/agent-hook-run.sh ]]; then
+  printf 'automation check helper is missing or not executable: scripts/agent-hook-run.sh\n' >&2
+  failures=$((failures + 1))
+fi
+
 if ! grep -qF 'hookEventName":"SessionStart' scripts/agent-session-start.sh || \
    ! grep -qF 'additional_context' scripts/agent-session-start.sh || \
    ! grep -qF 'start --json' scripts/agent-session-start.sh; then
@@ -147,7 +152,7 @@ mkdir -p \
   "$project_fixture/docs/research" \
   "$project_fixture/agents/specialists" \
   "$project_fixture/.githooks"
-cp -p scripts/project scripts/agent-session-start.sh scripts/snapshot-next-action.sh scripts/learning-evidence.sh "$project_fixture/scripts/"
+cp -p scripts/project scripts/agent-session-start.sh scripts/agent-hook-run.sh scripts/agent-hooks.py scripts/snapshot-next-action.sh scripts/learning-evidence.sh "$project_fixture/scripts/"
 printf '{"schemaVersion":1}\n' > "$project_fixture/.agentic/manifest.json"
 cp docs/templates/plan.md "$project_fixture/docs/templates/plan.md"
 cat > "$project_fixture/scripts/check-starter.sh" <<'EOF'
@@ -160,6 +165,7 @@ cat > "$project_fixture/scripts/check-release.sh" <<'EOF'
 exit 0
 EOF
 chmod +x "$project_fixture/scripts/check-starter.sh" "$project_fixture/scripts/check-release.sh"
+chmod +x "$project_fixture/scripts/agent-hook-run.sh"
 cat > "$project_fixture/docs/project-brief.md" <<'EOF'
 # Project Brief
 
@@ -290,6 +296,15 @@ if ! grep -qF 'hookEventName":"SessionStart' <<<"$claude_start_output" || \
   failures=$((failures + 1))
 fi
 
+if command -v python3 >/dev/null 2>&1; then
+  if ! python3 scripts/check-agent-hooks.py; then
+    printf 'agent hook privacy and metrics fixtures failed.\n' >&2
+    failures=$((failures + 1))
+  fi
+else
+  printf 'agent hook fixtures skipped: Python 3 is optional.\n'
+fi
+
 mv "$project_fixture/scripts/check-starter.sh" "$project_fixture/scripts/check-starter.pass.sh"
 printf '#!/usr/bin/env bash\nexit 1\n' > "$project_fixture/scripts/check-starter.sh"
 chmod +x "$project_fixture/scripts/check-starter.sh"
@@ -362,6 +377,26 @@ cat > "$project_fixture/docs/compactions/2026-01-recallprobe.md" <<'EOF'
 
 This sanitized project note is the recallprobe result used to orient a later task.
 EOF
+# The prompt hook retrieves bounded project history without persisting or
+# echoing the user's raw request, turn ID, or provider transcript path.
+prompt_secret='ORIENT_PROMPT_PRIVATE_9cb1'
+turn_secret='ORIENT_TURN_PRIVATE_317f'
+transcript_secret='/private/ORIENT_TRANSCRIPT_PRIVATE.jsonl'
+prompt_payload="{\"prompt\":\"recallprobe $prompt_secret\",\"turn_id\":\"$turn_secret\",\"transcript_path\":\"$transcript_secret\"}"
+prompt_hook_output="$(cd "$project_fixture" && printf '%s' "$prompt_payload" | scripts/agent-hook-run.sh codex prompt)"
+if ! grep -qF 'additionalContext' <<<"$prompt_hook_output" || \
+   ! grep -qF 'Recall probe record' <<<"$prompt_hook_output" || \
+   [[ "$prompt_hook_output" == *"$prompt_secret"* ]]; then
+  printf 'prompt hook did not inject bounded related history while keeping the raw prompt private.\n' >&2
+  failures=$((failures + 1))
+fi
+for private_value in "$prompt_secret" "$turn_secret" "$transcript_secret"; do
+  if find "$project_fixture/.agent-state" -type f -exec grep -lF "$private_value" {} + 2>/dev/null | grep -q .; then
+    printf 'prompt hook persisted private input in ignored local state.\n' >&2
+    failures=$((failures + 1))
+    break
+  fi
+done
 mkdir -p "$project_fixture/.agent-state" "$project_fixture/resources/hermes-agent"
 printf '# Local state decoy\nrecallprobe should never appear from local state.\n' > "$project_fixture/.agent-state/decoy.md"
 printf '# Ignored resource decoy\nrecallprobe should never appear from resources.\n' > "$project_fixture/resources/hermes-agent/decoy.md"

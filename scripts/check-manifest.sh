@@ -163,7 +163,30 @@ for value in "${expected_values[@]}"; do
   fi
 done
 
-for path in AGENTS.md CLAUDE.md .agents/skills .agents/skills/update-project-logic/SKILL.md .agents/skills/project-catchup/SKILL.md .agents/skills/update-repo/SKILL.md .claude/rules .claude/commands .claude/commands/catchup.md .claude/skills .claude/skills/update-repo/SKILL.md .cursor/rules .cursor/commands .cursor/commands/catchup.md docs/state docs/state/proposals docs/compactions docs/research docs/upgrades agents agents/specialists .lavish .githooks prompts/promote.md prompts/factory.md prompts/autopilot.md prompts/catchup.md prompts/update-project-logic.md prompts/update-repo.md docs/automation.md scripts/agent-session-start.sh scripts/archive_snapshot.py scripts/check-catchup.sh scripts/check-update-repo.sh; do
+if command -v python3 >/dev/null 2>&1; then
+  python3 - "$manifest" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as source:
+    manifest = json.load(source)
+
+expected = {
+    "taskOrientationHelper": "scripts/agent-hooks.py",
+    "taskOrientationProviders": "Codex and Claude Code prompt-submit hooks; Cursor uses start --task because prompt context injection is unsupported",
+    "localAgentMetrics": "Codex model request and turn timing only; local, prompt-free, bounded, opt-out enabled",
+    "providerSmokeCommand": "./scripts/project provider-smoke",
+    "onboardingBenchmark": "scripts/benchmark-onboarding.py",
+}
+for key, value in expected.items():
+    if manifest.get(key) != value:
+        raise SystemExit(f"manifest semantic contract mismatch for {key}")
+PY
+else
+  printf 'manifest semantic value check skipped: Python 3 is optional.\n'
+fi
+
+for path in AGENTS.md CLAUDE.md .agents/skills .agents/skills/update-project-logic/SKILL.md .agents/skills/project-catchup/SKILL.md .agents/skills/update-repo/SKILL.md .claude/rules .claude/commands .claude/commands/catchup.md .claude/skills .claude/skills/update-repo/SKILL.md .cursor/rules .cursor/commands .cursor/commands/catchup.md docs/state docs/state/proposals docs/compactions docs/research docs/upgrades agents agents/specialists .lavish .githooks prompts/promote.md prompts/factory.md prompts/autopilot.md prompts/catchup.md prompts/update-project-logic.md prompts/update-repo.md docs/automation.md scripts/agent-session-start.sh scripts/agent-hook-run.sh scripts/agent-hooks.py scripts/provider-runtime-smoke.py scripts/benchmark-onboarding.py scripts/archive_snapshot.py scripts/check-catchup.sh scripts/check-agent-hooks.py scripts/check-update-repo.sh; do
   if [[ ! -e "$ROOT_DIR/$path" ]]; then
     printf 'manifest-referenced path is missing: %s\n' "$path" >&2
     failures=$((failures + 1))
